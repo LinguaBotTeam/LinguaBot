@@ -180,13 +180,15 @@ SSH-ключ должен быть настроен на вашем компью
 
 Реализованы регистрация и вход: backend на FastAPI с SQLAlchemy и JWT-токенами, база данных по умолчанию — SQLite (`backend/linguabot.db`). Формы входа и регистрации открываются в модальном окне поверх главной страницы (`frontend/index.html`, логика — в `frontend/src/app/auth-modal.js`).
 
-Backend:
+Backend (команда миграции ниже — для новой пустой базы;
+для существующей сначала выполните [инструкцию обновления](backend/migrations/README.md)):
 
 ```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn linguabot.main:app --reload
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn linguabot.main:app --app-dir src --reload
 ```
 
 Сервер отвечает на `http://127.0.0.1:8000`, интерактивная документация API — на `http://127.0.0.1:8000/docs`. Настройки читаются из файла `backend/.env`; образец значений — `backend/.env.example`. Для перехода на PostgreSQL укажите `DATABASE_URL` вида `postgresql+asyncpg://...`.
@@ -196,10 +198,14 @@ python -m venv .venv
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pytest -o pythonpath=src
 ```
 
 Frontend: запустите backend и откройте `http://127.0.0.1:8000/` — сервер сам раздаёт сайт (главная, модальные окна входа и регистрации, стили и скрипты). Кнопки «Войти» и «Регистрация» в шапке открывают модальное окно поверх страницы, не уводя с текущего места; формы обращаются к тому же API.
+
+Тест уровня открывается по ссылке «Тест уровня» в шапке или кнопке «Начать обучение» (`http://127.0.0.1:8000/assessment.html`). Гостю предлагается войти, после входа загружаются пять вопросов, ответы отправляются на `POST /api/v1/assessment/submit`, а при повторном открытии страницы последний результат подгружается через `GET /api/v1/assessment/result`.
+
+Грамматическое упражнение открывается по ссылке «Упражнение» или после теста кнопкой «Перейти к упражнению» (`http://127.0.0.1:8000/exercise.html`). Сложность (`beginner`, `intermediate`, `advanced`) берётся из последнего результата теста. Задание загружается через `GET /api/v1/exercises/next`, ответ проверяется через `POST /api/v1/exercises/{id}/answer`; вердикт и объяснение показываются сразу. Контракт и примеры заданий — в [docs/api/exercises.md](docs/api/exercises.md).
 
 ## Работа в команде
 
