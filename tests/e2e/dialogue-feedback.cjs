@@ -9,12 +9,17 @@ function summarizeAttempts(attempts) {
   const completed = attempts.filter((row) => row.outcome === 'ok');
   const samples = completed.map((row) => row.ui_ms).sort((a, b) => a - b);
   const timeouts = attempts.filter((row) => row.outcome.endsWith('_timeout')).length;
+  const notStarted = attempts.filter((row) => row.outcome === 'not_started').length;
   const middle = Math.floor(samples.length / 2);
   return {
     attempts: attempts.length,
+    planned: attempts.length,
+    attempted: attempts.length - notStarted,
     completed: completed.length,
     timeouts,
-    other_errors: attempts.length - completed.length - timeouts,
+    other_errors: attempts.length - notStarted - completed.length - timeouts,
+    not_started: notStarted,
+    non_success: attempts.length - completed.length,
     ui_ms: {
       mean: samples.length ? samples.reduce((a, b) => a + b, 0) / samples.length : null,
       median: samples.length ? (samples.length % 2 ? samples[middle]
@@ -34,11 +39,15 @@ class BrowserPage {
       const waiter = this.pending.get(message.id);
       if (!waiter) return;
       this.pending.delete(message.id);
+      clearTimeout(waiter.timer);
       if (message.error) waiter.reject(new Error(message.error.message));
       else waiter.resolve(message.result);
     });
     socket.addEventListener('close', () => {
-      for (const waiter of this.pending.values()) waiter.reject(new Error('Browser connection closed'));
+      for (const waiter of this.pending.values()) {
+        clearTimeout(waiter.timer);
+        waiter.reject(new Error('Browser connection closed'));
+      }
       this.pending.clear();
     });
   }
@@ -46,8 +55,17 @@ class BrowserPage {
   send(method, params = {}, sessionId = this.sessionId) {
     const id = ++this.nextId;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.socket.send(JSON.stringify({ id, method, params, sessionId }));
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error('Browser command deadline exceeded'));
+      }, 140000);
+      this.pending.set(id, { resolve, reject, timer });
+      try { this.socket.send(JSON.stringify({ id, method, params, sessionId })); }
+      catch {
+        clearTimeout(timer);
+        this.pending.delete(id);
+        reject(new Error('Browser command could not be sent'));
+      }
     });
   }
 
@@ -82,19 +100,26 @@ async function withBrowser(binary, outputDirectory, action) {
     '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check',
     '--disable-background-networking', '--disable-component-update', 'about:blank',
   ], { windowsHide: true, stdio: 'ignore' });
+  let startupFailed = false;
+  child.on('error', () => { startupFailed = true; });
   let socket;
   try {
     let active;
     for (let attempt = 0; attempt < 100; attempt++) {
       try { active = (await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).trim().split(/\r?\n/); break; }
       catch { await new Promise((resolve) => setTimeout(resolve, 100)); }
+      if (startupFailed) throw new Error('Owned Chromium did not start');
       if (child.exitCode !== null) throw new Error('Owned Chromium exited');
     }
     if (!active) throw new Error('Owned Chromium did not start');
     socket = new WebSocket(`ws://127.0.0.1:${active[0]}${active[1]}`);
     await new Promise((resolve, reject) => {
-      socket.addEventListener('open', resolve, { once: true });
-      socket.addEventListener('error', () => reject(new Error('Cannot connect to owned Chromium')), { once: true });
+      const timer = setTimeout(() => reject(new Error('Browser connection deadline exceeded')), 10000);
+      socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+      socket.addEventListener('error', () => {
+        clearTimeout(timer);
+        reject(new Error('Cannot connect to owned Chromium'));
+      }, { once: true });
     });
     const page = new BrowserPage(socket);
     const { targetId } = await page.send('Target.createTarget', { url: 'about:blank' }, undefined);
@@ -105,7 +130,7 @@ async function withBrowser(binary, outputDirectory, action) {
     return await action(page);
   } finally {
     if (socket) socket.close();
-    if (child.exitCode === null) {
+    if (child.pid && child.exitCode === null) {
       if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
       else child.kill('SIGTERM');
     }
@@ -127,17 +152,36 @@ async function measureTurn(page, content, deadlineMs = 130000) {
     let started;
     let http;
     let responseBody;
-    let responseRead = Promise.resolve();
+    const controller = new AbortController();
     const originalFetch = window.fetch;
     window.fetch = async (...args) => {
       const begin = performance.now();
       try {
-        const response = await originalFetch(...args);
+        const [resource, options = {}] = args;
+        const signal = options.signal
+          ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
+        const response = await originalFetch(resource, { ...options, signal });
         http = { http_status: response.status };
-        responseRead = response.clone().json().then((body) => {
-          responseBody = body;
-          http.http_ms = performance.now() - begin;
-        }).catch(() => { http.http_ms = performance.now() - begin; });
+        // Observe the text read by the real frontend; do not await a clone.
+        const readText = response.text.bind(response);
+        response.text = async () => {
+          try {
+            const text = await readText();
+            if (response.ok) {
+              try {
+                const body = JSON.parse(text);
+                if (typeof body?.assistant_message?.content === 'string') {
+                  responseBody = {
+                    assistant_message: { content: body.assistant_message.content },
+                    user_message: { correction: typeof body.user_message?.correction === 'string'
+                      ? body.user_message.correction : null },
+                  };
+                }
+              } catch { /* Invalid JSON is handled by the frontend. */ }
+            }
+            return text;
+          } finally { http.http_ms = performance.now() - begin; }
+        };
         return response;
       } catch (failure) {
         http = { http_status: null, http_ms: performance.now() - begin };
@@ -154,12 +198,11 @@ async function measureTurn(page, content, deadlineMs = 130000) {
         form.removeEventListener('submit', onSubmit, true);
         if (outcome === 'ok') await new Promise((paint) => requestAnimationFrame(() => requestAnimationFrame(paint)));
         const ui_ms = performance.now() - started;
-        await responseRead;
+        if (outcome.endsWith('_timeout')) controller.abort();
         window.fetch = originalFetch;
         const last = messages.querySelector('.chat-message:last-child .chat-message-text');
         resolve({ outcome, ui_ms, ...http, body: responseBody,
-          rendered_reply: outcome === 'ok' ? last?.textContent : null,
-          displayed_error: error.hidden ? null : error.textContent });
+          rendered_reply: outcome === 'ok' ? last?.textContent : null });
       };
       const observer = new MutationObserver(() => {
         if (messages.querySelectorAll('.chat-message:not(.is-user)').length > initial) finish('ok');
@@ -174,43 +217,56 @@ async function measureTurn(page, content, deadlineMs = 130000) {
   }, { content, deadlineMs });
 }
 
-async function runFixtures({ fixtures, base_url }, browser, output) {
-  const rows = [];
-  const save = () => fs.writeFile(output, JSON.stringify({
-    measurement: 'submit event to assistant DOM insertion and two animation frames',
-    timeout_scope: 'observed browser deadline; generic HTTP 503 is an error with unknown provider cause',
-    summary: summarizeAttempts(rows), attempts: rows,
-  }, null, 2));
-  await withBrowser(browser, path.dirname(output), async (page) => {
-    for (const fixture of fixtures) {
-      let observation;
-      try {
-        await page.navigate(base_url + '/chat.html');
-        await page.evaluate(({ token, user }) => {
-          localStorage.setItem('linguabot-token', token);
-          localStorage.setItem('linguabot-user', JSON.stringify(user));
-        }, { token: fixture.token, user: fixture.user });
-        await page.navigate(base_url + '/chat.html?dialogue=' + fixture.dialogue_id);
-        await page.evaluate(async () => {
-          for (let attempt = 0; attempt < 600; attempt++) {
-            const input = document.querySelector('#chat-input');
-            if (input && !input.disabled && !document.querySelector('[data-chat-form]').hidden) return;
-            await new Promise((resolve) => setTimeout(resolve, 50));
-          }
-          throw new Error('Conversation did not become ready');
-        });
-        observation = await measureTurn(page, fixture.content);
-      } catch (error) {
-        observation = { outcome: 'browser_error', detail: error.message };
+async function runFixtures({ fixtures, base_url }, browser, output, browserRunner = withBrowser) {
+  const rows = fixtures.map((fixture) => ({
+    id: fixture.id, repetition: fixture.repetition, scenario: fixture.scenario,
+    level: fixture.level, content: fixture.content, history: fixture.history,
+    expected_correction: fixture.corrected_text, outcome: 'not_started',
+  }));
+  let runError = null;
+  const save = async () => {
+    await fs.writeFile(output + '.tmp', JSON.stringify({
+      measurement: 'submit event to assistant DOM insertion and two animation frames',
+      timeout_scope: 'observed browser deadline; generic HTTP 503 is an error with unknown provider cause',
+      run_error: runError, summary: summarizeAttempts(rows), attempts: rows,
+    }, null, 2));
+    await fs.rename(output + '.tmp', output);
+  };
+  await fs.mkdir(path.dirname(output), { recursive: true });
+  await save();
+  try {
+    await browserRunner(browser, path.dirname(output), async (page) => {
+      for (const [index, fixture] of fixtures.entries()) {
+        let observation;
+        rows[index].outcome = 'browser_error';
+        await save();
+        try {
+          await page.navigate(base_url + '/chat.html');
+          await page.evaluate(({ token, user }) => {
+            localStorage.setItem('linguabot-token', token);
+            localStorage.setItem('linguabot-user', JSON.stringify(user));
+          }, { token: fixture.token, user: fixture.user });
+          await page.navigate(base_url + '/chat.html?dialogue=' + fixture.dialogue_id);
+          await page.evaluate(async () => {
+            for (let attempt = 0; attempt < 600; attempt++) {
+              const input = document.querySelector('#chat-input');
+              if (input && !input.disabled && !document.querySelector('[data-chat-form]').hidden) return;
+              await new Promise((resolve) => setTimeout(resolve, 50));
+            }
+            throw new Error('Conversation did not become ready');
+          });
+          observation = await measureTurn(page, fixture.content);
+        } catch {
+          observation = { outcome: 'browser_error' };
+        }
+        Object.assign(rows[index], observation);
+        await save();
+        console.log(fixture.id, fixture.repetition, observation.outcome, Math.round(observation.ui_ms || 0));
       }
-      rows.push({ id: fixture.id, repetition: fixture.repetition, scenario: fixture.scenario,
-        level: fixture.level, content: fixture.content, history: fixture.history,
-        expected_correction: fixture.corrected_text, ...observation });
-      await save();
-      console.log(fixture.id, fixture.repetition, observation.outcome, Math.round(observation.ui_ms || 0));
-    }
-  });
-  return summarizeAttempts(rows);
+    });
+  } catch { runError = 'browser_lifecycle_error'; }
+  finally { await save(); }
+  return { ...summarizeAttempts(rows), run_error: runError };
 }
 
 module.exports = { summarizeAttempts, withBrowser, measureTurn, runFixtures };
@@ -222,6 +278,8 @@ if (require.main === module) {
   }, []));
   (async () => {
     const fixtures = JSON.parse(await fs.readFile(options.fixtures, 'utf8'));
-    console.log(JSON.stringify(await runFixtures(fixtures, options.browser, options.output)));
-  })().catch((error) => { console.error(error.message); process.exitCode = 1; });
+    const summary = await runFixtures(fixtures, options.browser, options.output);
+    console.log(JSON.stringify(summary));
+    if (summary.non_success || summary.run_error) process.exitCode = 1;
+  })().catch(() => { console.error('Evaluation runner failed'); process.exitCode = 1; });
 }
