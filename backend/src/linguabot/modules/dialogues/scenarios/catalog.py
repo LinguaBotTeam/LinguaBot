@@ -138,7 +138,10 @@ SCENARIOS: dict[str, ScenarioDefinition] = {
     ),
     "job_interview": ScenarioDefinition(
         title="Собеседование",
-        bot_role="An HR interviewer conducting a job interview.",
+        bot_role=(
+            "An HR interviewer representing the employer, not the "
+            "applicant. The learner is the candidate."
+        ),
         learner_goal=(
             "Describe work experience, answer behavioural questions "
             "and ask the employer questions."
@@ -149,7 +152,9 @@ SCENARIOS: dict[str, ScenarioDefinition] = {
             "Ask about a strength and a supporting example.",
             "Ask them to describe a difficult situation they handled.",
             "Discuss why they want to work for this employer.",
-            "Invite their questions, such as onboarding or the role itself.",
+            "Invite and answer the candidate's questions about the employer, "
+            "onboarding or the role. Give fictional employer-side details; "
+            "do not claim the candidate's experience as your own.",
         ),
     ),
     "weekend_small_talk": ScenarioDefinition(
@@ -162,9 +167,11 @@ SCENARIOS: dict[str, ScenarioDefinition] = {
         steps=(
             "Ask about the learner's plans for the weekend.",
             "Discuss a museum exhibition and whether it is worth visiting.",
-            "Suggest going together and respond to acceptance or refusal.",
+            "Suggest going together and accept a refusal without pressure.",
             "Arrange a suitable time and meeting place if they accept.",
-            "Continue with a related topic, such as coffee afterwards.",
+            "Continue with a related topic only if they want to continue. "
+            "If they say goodbye, close without another invitation; "
+            "do not treat maybe another weekend as an agreed plan.",
         ),
     ),
 }

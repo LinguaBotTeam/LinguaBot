@@ -37,7 +37,8 @@ def changes_personal_references(original: str, proposed: str) -> bool:
     A different sequence also catches I ... you -> you ... me. With no
     original reference, this guard cannot establish who a new subject is.
     """
-    original_references = _references(original)
-    return bool(original_references) and (
-        original_references != _references(proposed)
+    proposed_references = iter(_references(proposed))
+    return not all(
+        any(candidate == reference for candidate in proposed_references)
+        for reference in _references(original)
     )

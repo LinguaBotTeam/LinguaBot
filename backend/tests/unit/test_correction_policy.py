@@ -24,6 +24,7 @@ def test_changed_personal_references_are_not_presented_as_corrections(
     ('You is ready.', 'You are ready.'),
     ('Am tired.', 'I am tired.'),
     ('These bags is heavy.', 'These bags are heavy.'),
+    ('I likes.', 'I like it.'),
 ])
 def test_genuine_grammar_changes_preserving_references_still_reach_feedback(
         original, proposed):
