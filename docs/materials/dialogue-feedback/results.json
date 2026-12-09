@@ -9,6 +9,14 @@
   "timeout_scope": "Observed browser deadline; generic HTTP 503 would remain an error of unknown provider cause",
   "authentication": "Two supplied-account sign-ins rejected; fresh synthetic registration and sign-in succeeded. Cause of rejection is unconfirmed.",
   "controlled_meter_tests": "Success, HTTP 503, browser deadline and stalled body checked with synthetic responses; secret marker excluded from output. Browser lifecycle failure preserves all planned cases. Excluded from live counts.",
+  "compatibility_check": {
+    "head_revision": "27dfcd61262b958cce87046326bad2141610f218",
+    "base_revision": "2567730f8e92bc4806b4f9b6960ae858751f0c44",
+    "computed_tree": "06e0b7496dab7465c34e92eafe2945030ac746d2",
+    "backend_pytest_passed": 395,
+    "backend_pytest_warnings": 1,
+    "actual_merge_performed": false
+  },
   "interim": [
     {
       "revision": null,
