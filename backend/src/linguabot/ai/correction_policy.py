@@ -1,9 +1,10 @@
-"""Reject proposals that replace the learner's personal references.
+"""Reject explicit replacements of the learner's personal references.
 
 This limited guard does not certify grammar or the rest of the meaning.
 Pronoun case changes remain possible, for example me -> I.
 """
 
+from difflib import SequenceMatcher
 import re
 
 
@@ -23,22 +24,32 @@ _REFERENCE_WORDS = {
 }
 
 
-def _references(text: str) -> tuple[str, ...]:
-    words = re.findall(r"[A-Za-z]+(?:['\u2019][A-Za-z]+)?", text)
-    stems = (word.casefold().replace('\u2019', "'").split("'")[0]
-             for word in words)
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z]+(?:'[a-z]+)?",
+                      text.casefold().replace('\u2019', "'"))
+
+
+def _references(words: list[str]) -> tuple[str, ...]:
+    stems = (word.split("'")[0] for word in words)
     return tuple(_REFERENCE_WORDS[stem] for stem in stems
                  if stem in _REFERENCE_WORDS)
 
 
 def changes_personal_references(original: str, proposed: str) -> bool:
-    """Preserve existing references; allow adding a missing subject.
+    """Check reference substitutions within aligned changed text.
 
-    A different sequence also catches I ... you -> you ... me. With no
-    original reference, this guard cannot establish who a new subject is.
+    Insertions and deletions alone are inconclusive: valid grammar repairs
+    can add a missing object or remove a repeated subject. This deliberately
+    limited word alignment cannot establish semantic roles in every rewrite.
     """
-    proposed_references = iter(_references(proposed))
-    return not all(
-        any(candidate == reference for candidate in proposed_references)
-        for reference in _references(original)
-    )
+    before, after = _words(original), _words(proposed)
+    matcher = SequenceMatcher(None, before, after, autojunk=False)
+    for action, start, end, new_start, new_end in matcher.get_opcodes():
+        if action != 'replace':
+            continue
+        old_references = _references(before[start:end])
+        new_references = _references(after[new_start:new_end])
+        if (old_references and new_references
+                and old_references != new_references):
+            return True
+    return False

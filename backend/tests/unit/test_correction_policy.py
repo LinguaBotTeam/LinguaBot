@@ -11,6 +11,7 @@ from linguabot.ai.feedback import build_correction
     ('I is hungry.', 'You are hungry.'),
     ('We needs a ticket.', 'I need a ticket.'),
     ('I gave you the book.', 'You gave me the book.'),
+    ('I like you.', 'You like me and you.'),
 ])
 def test_changed_personal_references_are_not_presented_as_corrections(
         original, proposed):
@@ -25,6 +26,8 @@ def test_changed_personal_references_are_not_presented_as_corrections(
     ('Am tired.', 'I am tired.'),
     ('These bags is heavy.', 'These bags are heavy.'),
     ('I likes.', 'I like it.'),
+    ('I do not know how can I do it.',
+     'I do not know how to do it.'),
 ])
 def test_genuine_grammar_changes_preserving_references_still_reach_feedback(
         original, proposed):
