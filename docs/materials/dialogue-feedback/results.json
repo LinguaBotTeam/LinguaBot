@@ -3,6 +3,8 @@
   "cases_source": "Own cases agreed for this task, not examples from the analyst report",
   "local_model": "qwen3:4b-instruct-2507-q4_K_M",
   "hosted_provider": "Cloudflare according to the supplied deployment description; exact model and revision are not exposed",
+  "hosted_after_deployment": "Service owner deployed the required corrected version according to user confirmation; exact SHA is unverified",
+  "hosted_comparison": "Same main and setup user utterances, scenarios, levels and order; actual generated assistant history may differ between runs",
   "cold_start_measured": false,
   "ui_measurement": "Submit event to assistant DOM insertion and two animation frames",
   "browser_deadline_ms": 130000,
@@ -90,6 +92,7 @@
           "max": 16099
         }
       },
+      "deployment_evidence": null,
       "setup_summary": null,
       "history_source": "identical seeded synthetic history",
       "attempts": [
@@ -639,6 +642,7 @@
           "max": 47671.40000000596
         }
       },
+      "deployment_evidence": null,
       "setup_summary": null,
       "history_source": "identical seeded synthetic history",
       "attempts": [
@@ -1188,6 +1192,7 @@
           "max": 13265.59999999404
         }
       },
+      "deployment_evidence": null,
       "setup_summary": {
         "attempts": 14,
         "completed": 14,
@@ -1714,6 +1719,560 @@
           "correction": null,
           "ui_ms": 1616.300000011921,
           "http_ms": 1615.7999999821186,
+          "http_status": 201,
+          "outcome": "ok"
+        }
+      ]
+    },
+    {
+      "stage": "cloudflare_hosted_after",
+      "revision": null,
+      "summary": {
+        "attempts": 26,
+        "planned": 26,
+        "attempted": 26,
+        "completed": 26,
+        "timeouts": 0,
+        "other_errors": 0,
+        "not_started": 0,
+        "non_success": 0,
+        "ui_ms": {
+          "mean": 2250.976923076006,
+          "median": 2175.0999999940395,
+          "max": 4538.899999976158
+        }
+      },
+      "deployment_evidence": "User confirmed that the service owner deployed the required corrected version; exact server SHA is not exposed",
+      "setup_summary": {
+        "attempts": 14,
+        "planned": 14,
+        "attempted": 14,
+        "completed": 14,
+        "timeouts": 0,
+        "other_errors": 0,
+        "not_started": 0,
+        "non_success": 0,
+        "ui_ms": {
+          "mean": 2260.7357142886945,
+          "median": 2399.550000011921,
+          "max": 3433.300000011921
+        }
+      },
+      "history_source": "generated on deployed demo",
+      "attempts": [
+        {
+          "id": "known_country",
+          "repetition": 1,
+          "scenario": "introductions",
+          "level": "A1",
+          "content": "What country am I from?",
+          "history": [
+            {
+              "role": "user",
+              "content": "My name is Alex. I am from Italy."
+            },
+            {
+              "role": "assistant",
+              "content": "Hello Alex, I am Ben. What do you do in Italy?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "You are from Italy.",
+          "correction": null,
+          "ui_ms": 1539.5,
+          "http_ms": 1533.9000000059605,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "cafe_valid_order",
+          "repetition": 1,
+          "scenario": "cafe",
+          "level": "A1",
+          "content": "Can I have tea?",
+          "history": [],
+          "expected_correction": null,
+          "reply": "Yes, we have tea. Do you want milk?",
+          "correction": null,
+          "ui_ms": 1721.0999999940395,
+          "http_ms": 1703.800000011921,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "cafe_payment",
+          "repetition": 1,
+          "scenario": "cafe",
+          "level": "A2",
+          "content": "Can I pay by card?",
+          "history": [
+            {
+              "role": "user",
+              "content": "A small tea, please. No food, thank you."
+            },
+            {
+              "role": "assistant",
+              "content": "I'll get that small tea ready for you. Would you like milk or sugar in it?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "Yes, we accept card payments. Your small tea will be £2.50 please.",
+          "correction": null,
+          "ui_ms": 1606.7999999821186,
+          "http_ms": 1595.800000011921,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "shop_agreement",
+          "repetition": 1,
+          "scenario": "shop",
+          "level": "A1",
+          "content": "These shoes is too small.",
+          "history": [],
+          "expected_correction": "These shoes are too small.",
+          "reply": "Let me help you find a bigger size. What size do you need?",
+          "correction": "Предлагаемое исправление: \"These shoes are too small.\"\nИзменения:\n1. Заменено \"is\" на \"are\".",
+          "ui_ms": 1618.0999999940395,
+          "http_ms": 1603.199999988079,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "travel_gate",
+          "repetition": 1,
+          "scenario": "travel",
+          "level": "B1",
+          "content": "How do I get to gate B12 after security?",
+          "history": [
+            {
+              "role": "user",
+              "content": "I have checked in online and have only hand luggage."
+            },
+            {
+              "role": "assistant",
+              "content": "Great, that's convenient. Can I just see your boarding pass and ID, please, to finalize the check-in process?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "After security, just follow the signs to the B gates, it's about a 10-minute walk, and you'll pass by some shops and cafes along the way. Gate B12 is located near a coffee shop, you can't miss it. Would you like me to print out a map of the airport layout for you?",
+          "correction": null,
+          "ui_ms": 3193.5999999940395,
+          "http_ms": 3173.5999999940395,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "meeting_compromise",
+          "repetition": 1,
+          "scenario": "business_meeting",
+          "level": "B1",
+          "content": "We can remove the reporting feature and keep the six-week deadline. Would that work?",
+          "history": [
+            {
+              "role": "user",
+              "content": "We can deliver the project in six weeks for ten thousand pounds."
+            },
+            {
+              "role": "assistant",
+              "content": "That sounds like a relatively tight deadline, but I'm interested in hearing more about how you plan to achieve it - can you walk me through the key milestones and deliverables for the project?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "Removing the reporting feature could be a viable option, but I'd like to discuss the potential impact on the project's overall value - would the remaining features still meet our core requirements?",
+          "correction": null,
+          "ui_ms": 2141.5999999940395,
+          "http_ms": 2136.2000000178814,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "doctor_clarification",
+          "repetition": 1,
+          "scenario": "doctor_visit",
+          "level": "A2",
+          "content": "No, I do not have a fever. What does follow-up mean?",
+          "history": [
+            {
+              "role": "user",
+              "content": "In this English role-play, I have had a cough for two days."
+            },
+            {
+              "role": "assistant",
+              "content": "Do you have a fever as well?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "Follow-up means coming back to see me again to check if you are feeling better. Have you had any other symptoms like a sore throat?",
+          "correction": null,
+          "ui_ms": 3258,
+          "http_ms": 3253.399999976158,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "renting_bills",
+          "repetition": 1,
+          "scenario": "renting_a_flat",
+          "level": "B1",
+          "content": "Which bills would I need to pay separately?",
+          "history": [
+            {
+              "role": "user",
+              "content": "I am interested in the furnished flat."
+            },
+            {
+              "role": "assistant",
+              "content": "The furnished flat is a lovely one, it's on the second floor and has a great view of the city. The monthly rent is £800, which includes bills such as water and council tax, but excludes electricity and gas, which you would need to set up in your own name."
+            }
+          ],
+          "expected_correction": null,
+          "reply": "You would need to pay for electricity and gas separately, as these are not included in the monthly rent. However, we can provide you with information on the average costs of these bills for the flat, so you can factor them into your budget.",
+          "correction": null,
+          "ui_ms": 2822.800000011921,
+          "http_ms": 2811.800000011921,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "support_refund",
+          "repetition": 1,
+          "scenario": "customer_support",
+          "level": "B1",
+          "content": "Yes, please refund it. What happens next?",
+          "history": [
+            {
+              "role": "user",
+              "content": "My order number is TEST-123. It is five days late."
+            },
+            {
+              "role": "assistant",
+              "content": "I've located your order TEST-123, and I apologize for the delay. It seems that there was an unexpected issue with our shipping process that caused the holdup. Would you like me to process a refund or reship the order to you as soon as possible?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "I'll go ahead and process the refund for your order TEST-123, and you should receive an email confirmation within the next 24 hours. The refund will be credited back to your original payment method, and it may take a few business days to appear on your statement. Is there anything else I can assist you with today?",
+          "correction": null,
+          "ui_ms": 3104.5,
+          "http_ms": 3092.7000000178814,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "interview_question",
+          "repetition": 1,
+          "scenario": "job_interview",
+          "level": "C1",
+          "content": "I have three years of experience in sales. Why is this position open?",
+          "history": [],
+          "expected_correction": null,
+          "reply": "The position is open due to the internal promotion of the previous sales team leader, who has taken on a new role in our company's marketing department. We're looking for someone with a strong sales background to fill the gap and help drive our team's continued success. Can you tell me about a particularly challenging sales target you've had to meet in your previous role, and how you approached it?",
+          "correction": null,
+          "ui_ms": 3496.300000011921,
+          "http_ms": 3477.399999976158,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "weekend_refusal",
+          "repetition": 1,
+          "scenario": "weekend_small_talk",
+          "level": "A2",
+          "content": "Sorry, I cannot. I am visiting my family. Maybe another weekend. Goodbye!",
+          "history": [],
+          "expected_correction": null,
+          "reply": "Goodbye! Take care.",
+          "correction": null,
+          "ui_ms": 1049.9000000059605,
+          "http_ms": 1041.699999988079,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "unknown_personal_fact",
+          "repetition": 1,
+          "scenario": "introductions",
+          "level": "A1",
+          "content": "What is my pet's name?",
+          "history": [],
+          "expected_correction": null,
+          "reply": "You have not told me about your pet.",
+          "correction": null,
+          "ui_ms": 1110.4000000059605,
+          "http_ms": 1101,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "valid_complex_sentence",
+          "repetition": 1,
+          "scenario": "business_meeting",
+          "level": "C1",
+          "content": "Had I known about the delay, I would have revised the proposal earlier.",
+          "history": [],
+          "expected_correction": null,
+          "reply": "Let's take a closer look at the revised proposal now and discuss how we can adjust the timeline accordingly. What changes have you made to the original plan?",
+          "correction": null,
+          "ui_ms": 2446,
+          "http_ms": 2431.800000011921,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "known_country",
+          "repetition": 2,
+          "scenario": "introductions",
+          "level": "A1",
+          "content": "What country am I from?",
+          "history": [
+            {
+              "role": "user",
+              "content": "My name is Alex. I am from Italy."
+            },
+            {
+              "role": "assistant",
+              "content": "Hello Alex, I'm Ben. What do you do in Italy?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "You are from Italy.",
+          "correction": null,
+          "ui_ms": 1237.300000011921,
+          "http_ms": 1226.800000011921,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "cafe_valid_order",
+          "repetition": 2,
+          "scenario": "cafe",
+          "level": "A1",
+          "content": "Can I have tea?",
+          "history": [],
+          "expected_correction": null,
+          "reply": "Yes, we have tea. Do you want big or small?",
+          "correction": null,
+          "ui_ms": 1356.9000000059605,
+          "http_ms": 1349.300000011921,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "cafe_payment",
+          "repetition": 2,
+          "scenario": "cafe",
+          "level": "A2",
+          "content": "Can I pay by card?",
+          "history": [
+            {
+              "role": "user",
+              "content": "A small tea, please. No food, thank you."
+            },
+            {
+              "role": "assistant",
+              "content": "I'll get your small tea ready. Would you like milk or sugar in it?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "Yes, we accept card payments. Your total comes to $2.50. I'll bring the card machine over.",
+          "correction": null,
+          "ui_ms": 2208.5999999940395,
+          "http_ms": 2199.2000000178814,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "shop_agreement",
+          "repetition": 2,
+          "scenario": "shop",
+          "level": "A1",
+          "content": "These shoes is too small.",
+          "history": [],
+          "expected_correction": "These shoes are too small.",
+          "reply": "Let me get you a bigger size. What size do you need?",
+          "correction": "Предлагаемое исправление: \"These shoes are too small.\"\nИзменения:\n1. Заменено \"is\" на \"are\".",
+          "ui_ms": 1553.0999999940395,
+          "http_ms": 1536.7000000178814,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "travel_gate",
+          "repetition": 2,
+          "scenario": "travel",
+          "level": "B1",
+          "content": "How do I get to gate B12 after security?",
+          "history": [
+            {
+              "role": "user",
+              "content": "I have checked in online and have only hand luggage."
+            },
+            {
+              "role": "assistant",
+              "content": "Great, that's convenient. Can I just see your boarding pass and ID, please, to finalize the check-in process?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "After security, just follow the signs to the B gates, it's about a 10-minute walk, and you'll pass by some shops and cafes along the way. Gate B12 will be on your left, you can't miss it. Would you like me to print out a map of the airport layout for you?",
+          "correction": null,
+          "ui_ms": 4538.899999976158,
+          "http_ms": 4521.199999988079,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "meeting_compromise",
+          "repetition": 2,
+          "scenario": "business_meeting",
+          "level": "B1",
+          "content": "We can remove the reporting feature and keep the six-week deadline. Would that work?",
+          "history": [
+            {
+              "role": "user",
+              "content": "We can deliver the project in six weeks for ten thousand pounds."
+            },
+            {
+              "role": "assistant",
+              "content": "That sounds like a tight deadline, but I'm interested in hearing more about how you plan to achieve it. Can you walk me through the key milestones and how you've allocated the ten thousand pounds budget?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "Removing the reporting feature could be a viable option, but I'd like to discuss the potential impact on the project's overall value. Would the remaining features still meet our core objectives?",
+          "correction": null,
+          "ui_ms": 2736,
+          "http_ms": 2726.0999999940395,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "doctor_clarification",
+          "repetition": 2,
+          "scenario": "doctor_visit",
+          "level": "A2",
+          "content": "No, I do not have a fever. What does follow-up mean?",
+          "history": [
+            {
+              "role": "user",
+              "content": "In this English role-play, I have had a cough for two days."
+            },
+            {
+              "role": "assistant",
+              "content": "Do you have a fever as well?"
+            }
+          ],
+          "expected_correction": null,
+          "reply": "Follow-up means coming back to see me again to check if you are feeling better. Have you had any problems breathing or does your cough bring up mucus?",
+          "correction": null,
+          "ui_ms": 2076.4000000059605,
+          "http_ms": 2063.600000023842,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "renting_bills",
+          "repetition": 2,
+          "scenario": "renting_a_flat",
+          "level": "B1",
+          "content": "Which bills would I need to pay separately?",
+          "history": [
+            {
+              "role": "user",
+              "content": "I am interested in the furnished flat."
+            },
+            {
+              "role": "assistant",
+              "content": "The furnished flat is a lovely one, it's on the second floor and has a great view of the city. The monthly rent is £800, which includes bills such as water and council tax, but excludes electricity and gas."
+            }
+          ],
+          "expected_correction": null,
+          "reply": "You would need to pay for electricity, gas, and internet separately, as these are not included in the £800 monthly rent. We can provide you with some information on average costs for these utilities to help you plan your expenses.",
+          "correction": null,
+          "ui_ms": 3112.699999988079,
+          "http_ms": 3102.9000000059605,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "support_refund",
+          "repetition": 2,
+          "scenario": "customer_support",
+          "level": "B1",
+          "content": "Yes, please refund it. What happens next?",
+          "history": [
+            {
+              "role": "user",
+              "content": "My order number is TEST-123. It is five days late."
+            },
+            {
+              "role": "assistant",
+              "content": "I've located your order TEST-123, and I apologize for the delay. It seems that our delivery team is experiencing some unforeseen issues, which have caused a temporary holdup with some of our shipments, including yours."
+            }
+          ],
+          "expected_correction": null,
+          "reply": "I'll go ahead and process the refund for your order TEST-123, and you should receive an email confirmation within the next 24 hours. Would you like me to also provide a voucher for your next purchase as a gesture of goodwill?",
+          "correction": null,
+          "ui_ms": 2572.800000011921,
+          "http_ms": 2550.0999999940395,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "interview_question",
+          "repetition": 2,
+          "scenario": "job_interview",
+          "level": "C1",
+          "content": "I have three years of experience in sales. Why is this position open?",
+          "history": [],
+          "expected_correction": null,
+          "reply": "The position is open because the previous sales team member was promoted to a senior role, and we're looking for someone with a strong track record in sales to fill the gap. Can you tell me about a particularly successful sales campaign you've led in your previous role and what made it successful?",
+          "correction": null,
+          "ui_ms": 2460.5,
+          "http_ms": 2449.600000023842,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "weekend_refusal",
+          "repetition": 2,
+          "scenario": "weekend_small_talk",
+          "level": "A2",
+          "content": "Sorry, I cannot. I am visiting my family. Maybe another weekend. Goodbye!",
+          "history": [],
+          "expected_correction": null,
+          "reply": "It was nice talking to you. Goodbye! Take care.",
+          "correction": null,
+          "ui_ms": 1680.9000000059605,
+          "http_ms": 1671.699999988079,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "unknown_personal_fact",
+          "repetition": 2,
+          "scenario": "introductions",
+          "level": "A1",
+          "content": "What is my pet's name?",
+          "history": [],
+          "expected_correction": null,
+          "reply": "You have not told me about your pet.",
+          "correction": null,
+          "ui_ms": 1348,
+          "http_ms": 1339.9000000059605,
+          "http_status": 201,
+          "outcome": "ok"
+        },
+        {
+          "id": "valid_complex_sentence",
+          "repetition": 2,
+          "scenario": "business_meeting",
+          "level": "C1",
+          "content": "Had I known about the delay, I would have revised the proposal earlier.",
+          "history": [],
+          "expected_correction": null,
+          "reply": "Let's take a closer look at the revised proposal now and discuss how we can adjust the timeline accordingly. What changes have you made to the original plan?",
+          "correction": null,
+          "ui_ms": 2534.699999988079,
+          "http_ms": 2526.9000000059605,
           "http_status": 201,
           "outcome": "ok"
         }
