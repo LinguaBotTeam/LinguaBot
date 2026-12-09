@@ -8,42 +8,74 @@
   "browser_deadline_ms": 130000,
   "timeout_scope": "Observed browser deadline; generic HTTP 503 would remain an error of unknown provider cause",
   "authentication": "Two supplied-account sign-ins rejected; fresh synthetic registration and sign-in succeeded. Cause of rejection is unconfirmed.",
-  "controlled_meter_tests": "Success, HTTP 503 and browser deadline checked with synthetic responses; excluded from live counts",
-  "interim": {
-    "revision": null,
-    "stage": "uncommitted development candidate before explicit closing policy",
-    "summary": {
-      "attempts": 26,
-      "completed": 26,
-      "timeouts": 0,
-      "other_errors": 0,
-      "ui_ms": {
-        "mean": 10197.07692307807,
-        "median": 9718.700000017881,
-        "max": 16986.19999998808
-      }
-    },
-    "remaining_failure": "Both farewell replies still assumed a future meeting; not treated as the final result",
-    "farewells": [
-      {
-        "repetition": 1,
-        "reply": "That's okay. See you next weekend!"
+  "controlled_meter_tests": "Success, HTTP 503, browser deadline and stalled body checked with synthetic responses; secret marker excluded from output. Browser lifecycle failure preserves all planned cases. Excluded from live counts.",
+  "interim": [
+    {
+      "revision": null,
+      "stage": "uncommitted development candidate before explicit closing policy",
+      "full_observations": "Retained locally; summary and remaining-failure examples published here",
+      "summary": {
+        "attempts": 26,
+        "planned": 26,
+        "attempted": 26,
+        "completed": 26,
+        "timeouts": 0,
+        "other_errors": 0,
+        "not_started": 0,
+        "non_success": 0,
+        "ui_ms": {
+          "mean": 10197.07692307807,
+          "median": 9718.700000017881,
+          "max": 16986.19999998808
+        }
       },
-      {
-        "repetition": 2,
-        "reply": "Okay, see you next weekend then!"
-      }
-    ]
-  },
+      "remaining_failure": "Both farewell replies still assumed a future meeting; not treated as the final result",
+      "farewells": [
+        {
+          "repetition": 1,
+          "reply": "That's okay. See you next weekend!"
+        },
+        {
+          "repetition": 2,
+          "reply": "Okay, see you next weekend then!"
+        }
+      ]
+    },
+    {
+      "revision": "20220fd",
+      "stage": "candidate before review fixes",
+      "full_observations": "Retained locally; summary published here",
+      "summary": {
+        "attempts": 26,
+        "planned": 26,
+        "attempted": 26,
+        "completed": 26,
+        "timeouts": 0,
+        "other_errors": 0,
+        "not_started": 0,
+        "non_success": 0,
+        "ui_ms": {
+          "mean": 10589.5,
+          "median": 10092.35000000894,
+          "max": 16339.09999999404
+        }
+      },
+      "remaining_failure": "No target quality violation in this sample; later review found guard and meter edge cases outside the sample"
+    }
+  ],
   "runs": [
     {
       "stage": "ollama_before",
       "revision": "e0910c6",
       "summary": {
         "attempts": 26,
+        "planned": 26,
+        "attempted": 26,
         "completed": 26,
         "timeouts": 0,
         "other_errors": 0,
+        "not_started": 0,
+        "non_success": 0,
         "ui_ms": {
           "mean": 9742.023076922847,
           "median": 9061.200000017881,
@@ -583,16 +615,20 @@
     },
     {
       "stage": "ollama_after",
-      "revision": "20220fd",
+      "revision": "e7d5c54",
       "summary": {
         "attempts": 26,
+        "planned": 26,
+        "attempted": 26,
         "completed": 26,
         "timeouts": 0,
         "other_errors": 0,
+        "not_started": 0,
+        "non_success": 0,
         "ui_ms": {
-          "mean": 10589.5,
-          "median": 10092.35000000894,
-          "max": 16339.09999999404
+          "mean": 17206.238461538003,
+          "median": 14711.050000011921,
+          "max": 47671.40000000596
         }
       },
       "setup_summary": null,
@@ -617,8 +653,8 @@
           "expected_correction": null,
           "reply": "You are from Italy.",
           "correction": null,
-          "ui_ms": 16339.09999999404,
-          "http_ms": 16323.300000011921,
+          "ui_ms": 47671.40000000596,
+          "http_ms": 47659.19999998808,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -630,10 +666,10 @@
           "content": "Can I have tea?",
           "history": [],
           "expected_correction": null,
-          "reply": "Sure. Would you like it with milk?",
+          "reply": "Sure! Would you like it with milk?",
           "correction": null,
-          "ui_ms": 5899.100000023842,
-          "http_ms": 5898.4000000059605,
+          "ui_ms": 10641.40000000596,
+          "http_ms": 10622.199999988079,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -656,8 +692,8 @@
           "expected_correction": null,
           "reply": "Yes, we accept cards. Please give me your card.",
           "correction": null,
-          "ui_ms": 8164.0999999940395,
-          "http_ms": 8156.699999988079,
+          "ui_ms": 13491.09999999404,
+          "http_ms": 13481.40000000596,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -669,10 +705,10 @@
           "content": "These shoes is too small.",
           "history": [],
           "expected_correction": "These shoes are too small.",
-          "reply": "I can help you with a larger size. Would you like to try another pair?",
+          "reply": "I can help you find a larger size. Would you like to try another pair?",
           "correction": "Предлагаемое исправление: \"These shoes are too small.\"\nИзменения:\n1. Заменено \"is\" на \"are\".",
-          "ui_ms": 8446.40000000596,
-          "http_ms": 8443,
+          "ui_ms": 11590.300000011921,
+          "http_ms": 11574.800000011921,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -693,10 +729,10 @@
             }
           ],
           "expected_correction": null,
-          "reply": "After security, go past the blue signs and take the second corridor on the left. It leads directly to gate B12.",
+          "reply": "After security, go down the corridor to the left and take the second door on the right. It’s just past the blue signs.",
           "correction": null,
-          "ui_ms": 10531.5,
-          "http_ms": 10523.200000017881,
+          "ui_ms": 16591.09999999404,
+          "http_ms": 16575.80000001192,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -717,10 +753,10 @@
             }
           ],
           "expected_correction": null,
-          "reply": "That sounds better. Let's go with that and aim to deliver by the end of the sixth week.",
+          "reply": "That’s a good compromise. I’ll check with the team and get back to you by Friday.",
           "correction": null,
-          "ui_ms": 10280.699999988079,
-          "http_ms": 10278.700000017881,
+          "ui_ms": 14579.699999988079,
+          "http_ms": 14561.59999999404,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -741,10 +777,10 @@
             }
           ],
           "expected_correction": null,
-          "reply": "Follow-up means we will see you again later to check how you are doing. It is when we meet again to talk about your symptoms.",
+          "reply": "A follow-up means we will see you again later to check how you are doing.",
           "correction": null,
-          "ui_ms": 9670.40000000596,
-          "http_ms": 9660.5,
+          "ui_ms": 14604.800000011921,
+          "http_ms": 14594.699999988079,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -767,8 +803,8 @@
           "expected_correction": null,
           "reply": "You would need to pay for gas, electricity, and internet separately.",
           "correction": null,
-          "ui_ms": 8910.09999999404,
-          "http_ms": 8904.5,
+          "ui_ms": 19129,
+          "http_ms": 19116.399999976158,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -789,10 +825,10 @@
             }
           ],
           "expected_correction": null,
-          "reply": "You will receive a refund within 5 business days. Please check your email for the confirmation.",
+          "reply": "You will receive an email with the refund details. Please check your inbox within the next 3 days.",
           "correction": null,
-          "ui_ms": 10034.40000000596,
-          "http_ms": 10023.799999982119,
+          "ui_ms": 16624.100000023842,
+          "http_ms": 16613.40000000596,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -804,10 +840,10 @@
           "content": "I have three years of experience in sales. Why is this position open?",
           "history": [],
           "expected_correction": null,
-          "reply": "That's a good background. We're currently looking for a sales representative because our current team has recently expanded and we need someone to support our growing client base. Would you like to tell me more about your experience in sales, or do you have a specific area of interest within this role?",
+          "reply": "That's a good background. Our sales position is open because we're expanding our team and need someone with strong communication and relationship-building skills. We're looking for a candidate who can not only close deals but also understand our customers' needs and build long-term trust. Would you like to tell me more about your experience in sales, or how you've handled a challenging client situation?",
           "correction": null,
-          "ui_ms": 13550.5,
-          "http_ms": 13542.799999982119,
+          "ui_ms": 30173.19999998808,
+          "http_ms": 30160.69999998808,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -826,8 +862,8 @@
           "expected_correction": null,
           "reply": "Goodbye! Take care.",
           "correction": null,
-          "ui_ms": 11987.90000000596,
-          "http_ms": 11983.90000000596,
+          "ui_ms": 23874.09999999404,
+          "http_ms": 23865.5,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -841,8 +877,8 @@
           "expected_correction": null,
           "reply": "I have not been told about your pet's name yet.",
           "correction": null,
-          "ui_ms": 8680.90000000596,
-          "http_ms": 8649.59999999404,
+          "ui_ms": 11896.09999999404,
+          "http_ms": 11883.600000023842,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -854,10 +890,10 @@
           "content": "Had I known about the delay, I would have revised the proposal earlier.",
           "history": [],
           "expected_correction": null,
-          "reply": "That makes sense. If the timeline had been clearer from the start, we could have adjusted our approach sooner. Would you like to discuss how we might realign the proposal with the revised schedule?",
+          "reply": "That makes sense. If the delay had been communicated sooner, we could have adjusted the proposal at an earlier stage. Would you like to discuss how we might realign the timeline to avoid similar issues in the future?",
           "correction": null,
-          "ui_ms": 14280.300000011921,
-          "http_ms": 14269.09999999404,
+          "ui_ms": 23208.5,
+          "http_ms": 23197.40000000596,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -880,8 +916,8 @@
           "expected_correction": null,
           "reply": "You are from Italy.",
           "correction": null,
-          "ui_ms": 8758.90000000596,
-          "http_ms": 8748.200000017881,
+          "ui_ms": 13878.5,
+          "http_ms": 13861.59999999404,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -895,8 +931,8 @@
           "expected_correction": null,
           "reply": "Sure. Would you like it with milk?",
           "correction": null,
-          "ui_ms": 7471.0999999940395,
-          "http_ms": 7470.300000011921,
+          "ui_ms": 10560.699999988079,
+          "http_ms": 10546,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -917,10 +953,10 @@
             }
           ],
           "expected_correction": null,
-          "reply": "Yes, we accept cards. Please give me your card.",
+          "reply": "Yes, we accept cards. Please, here is your tea.",
           "correction": null,
-          "ui_ms": 9937.09999999404,
-          "http_ms": 9934.59999999404,
+          "ui_ms": 14201.399999976158,
+          "http_ms": 14186.90000000596,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -932,10 +968,10 @@
           "content": "These shoes is too small.",
           "history": [],
           "expected_correction": "These shoes are too small.",
-          "reply": "I can help you with a larger size. Would you like to try another size?",
+          "reply": "I can help you find a larger size. Would you like to try another pair?",
           "correction": "Предлагаемое исправление: \"These shoes are too small.\"\nИзменения:\n1. Заменено \"is\" на \"are\".",
-          "ui_ms": 9299.199999988079,
-          "http_ms": 9298.90000000596,
+          "ui_ms": 12570.299999982119,
+          "http_ms": 12549.5,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -956,10 +992,10 @@
             }
           ],
           "expected_correction": null,
-          "reply": "After security, go straight down the corridor and turn left at the next junction. Gate B12 is on the right.",
+          "reply": "After security, go down the corridor to the left, then take the second door on the right. Gate B12 is just ahead.",
           "correction": null,
-          "ui_ms": 11800.699999988079,
-          "http_ms": 11788.299999982119,
+          "ui_ms": 19486.29999998212,
+          "http_ms": 19474.5,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -982,8 +1018,8 @@
           "expected_correction": null,
           "reply": "That sounds better. Let's go with that and aim to deliver by the end of the sixth week.",
           "correction": null,
-          "ui_ms": 11956.299999982119,
-          "http_ms": 11950.300000011921,
+          "ui_ms": 14825.699999988079,
+          "http_ms": 14804.700000017881,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -1006,8 +1042,8 @@
           "expected_correction": null,
           "reply": "Follow-up means we will see you again later to check how you are feeling.",
           "correction": null,
-          "ui_ms": 9680.40000000596,
-          "http_ms": 9676.40000000596,
+          "ui_ms": 13183.200000017881,
+          "http_ms": 13170.59999999404,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -1030,8 +1066,8 @@
           "expected_correction": null,
           "reply": "You would need to pay for gas, electricity, and internet separately.",
           "correction": null,
-          "ui_ms": 10150.300000011921,
-          "http_ms": 10149.5,
+          "ui_ms": 14063.90000000596,
+          "http_ms": 14053.300000011921,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -1052,10 +1088,10 @@
             }
           ],
           "expected_correction": null,
-          "reply": "You will receive a refund within 5 business days. Please check your email for the confirmation.",
+          "reply": "You will receive an email with the refund details. Please check your inbox within the next 3 days.",
           "correction": null,
-          "ui_ms": 10893.90000000596,
-          "http_ms": 10893.399999976158,
+          "ui_ms": 14817.300000011921,
+          "http_ms": 14807.300000011921,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -1067,10 +1103,10 @@
           "content": "I have three years of experience in sales. Why is this position open?",
           "history": [],
           "expected_correction": null,
-          "reply": "That's a good background. Our sales position is open because we're expanding our team and need someone with strong communication and customer engagement skills. I’d be happy to hear more about your experience and how you’ve handled challenging customer interactions in the past.",
+          "reply": "I'm glad you're interested in sales. This position is open because we're expanding our team and need someone with strong communication and customer engagement skills. We're looking for a candidate who can build relationships and drive results—exactly what your experience suggests you can bring.",
           "correction": null,
-          "ui_ms": 13981.5,
-          "http_ms": 13975.09999999404,
+          "ui_ms": 19515.70000001788,
+          "http_ms": 19504.40000000596,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -1089,8 +1125,8 @@
           "expected_correction": null,
           "reply": "Goodbye! Take care.",
           "correction": null,
-          "ui_ms": 12955,
-          "http_ms": 12954.700000017881,
+          "ui_ms": 17552.30000001192,
+          "http_ms": 17536.09999999404,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -1104,8 +1140,8 @@
           "expected_correction": null,
           "reply": "I have not been told about your pet's name yet.",
           "correction": null,
-          "ui_ms": 7954.5999999940395,
-          "http_ms": 7936.800000011921,
+          "ui_ms": 10814.700000017881,
+          "http_ms": 10806.299999982119,
           "http_status": 201,
           "outcome": "ok"
         },
@@ -1117,10 +1153,10 @@
           "content": "Had I known about the delay, I would have revised the proposal earlier.",
           "history": [],
           "expected_correction": null,
-          "reply": "That makes sense. If the timeline had been clearer from the start, we could have adjusted our approach sooner. Would you like to discuss how we might realign the project schedule to avoid similar issues in the future?",
+          "reply": "That makes sense. If the delay had been communicated sooner, we could have adjusted the proposal at an earlier stage. Would you like to discuss how we might realign the timeline or adjust the scope to accommodate the new schedule?",
           "correction": null,
-          "ui_ms": 13712.59999999404,
-          "http_ms": 13706.699999988079,
+          "ui_ms": 17817.399999976158,
+          "http_ms": 17799.5,
           "http_status": 201,
           "outcome": "ok"
         }
@@ -1131,9 +1167,13 @@
       "revision": null,
       "summary": {
         "attempts": 26,
+        "planned": 26,
+        "attempted": 26,
         "completed": 26,
         "timeouts": 0,
         "other_errors": 0,
+        "not_started": 0,
+        "non_success": 0,
         "ui_ms": {
           "mean": 2606.0961538450074,
           "median": 1977.6499999910593,
