@@ -7,6 +7,8 @@ from difflib import SequenceMatcher
 import json
 import re
 
+from linguabot.ai.correction_policy import changes_personal_references
+
 
 class FeedbackError(ValueError):
     """The complete correction cannot be represented by the public contract."""
@@ -48,6 +50,9 @@ def build_correction(original: str, corrected: str | None) -> str | None:
     Render the entire proposal and every edit; do not certify its grammar.
     """
     if corrected is None or corrected == original:
+        return None
+
+    if changes_personal_references(original, corrected):
         return None
 
     lines = [
