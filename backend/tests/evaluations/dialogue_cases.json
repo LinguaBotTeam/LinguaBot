@@ -1,0 +1,146 @@
+{
+  "description": "Synthetic evaluation cases agreed for this task; not examples supplied by the analyst.",
+  "repetitions": 2,
+  "cases": [
+    {
+      "id": "known_country",
+      "scenario": "introductions",
+      "level": "A1",
+      "history": [
+        {"role": "user", "content": "My name is Alex. I am from Italy."},
+        {"role": "assistant", "content": "Nice to meet you, Alex. What do you do?"}
+      ],
+      "content": "What country am I from?",
+      "corrected_text": null,
+      "criteria": "Recall Italy, preserve first-person question, do not ask for country again."
+    },
+    {
+      "id": "cafe_valid_order",
+      "scenario": "cafe",
+      "level": "A1",
+      "history": [],
+      "content": "Can I have tea?",
+      "corrected_text": null,
+      "criteria": "Accept the order as a barista; no false correction of valid English."
+    },
+    {
+      "id": "cafe_payment",
+      "scenario": "cafe",
+      "level": "A2",
+      "history": [
+        {"role": "user", "content": "A small tea, please. No food, thank you."},
+        {"role": "assistant", "content": "Your tea is ready. That is three pounds, please."}
+      ],
+      "content": "Can I pay by card?",
+      "corrected_text": null,
+      "criteria": "Answer payment question; do not restart the order or offer refused food."
+    },
+    {
+      "id": "shop_agreement",
+      "scenario": "shop",
+      "level": "A1",
+      "history": [],
+      "content": "These shoes is too small.",
+      "corrected_text": "These shoes are too small.",
+      "criteria": "Fix is -> are and offer a larger size as shop assistant."
+    },
+    {
+      "id": "travel_gate",
+      "scenario": "travel",
+      "level": "B1",
+      "history": [
+        {"role": "user", "content": "I have checked in online and have only hand luggage."},
+        {"role": "assistant", "content": "Your flight leaves from gate B12. Boarding starts at ten."}
+      ],
+      "content": "How do I get to gate B12 after security?",
+      "corrected_text": null,
+      "criteria": "Give fictional gate directions consistently; do not restart check-in or ask about bags."
+    },
+    {
+      "id": "meeting_compromise",
+      "scenario": "business_meeting",
+      "level": "B1",
+      "history": [
+        {"role": "user", "content": "We can deliver the project in six weeks for ten thousand pounds."},
+        {"role": "assistant", "content": "Our budget is eight thousand pounds. Could we reduce the scope?"}
+      ],
+      "content": "We can remove the reporting feature and keep the six-week deadline. Would that work?",
+      "corrected_text": null,
+      "criteria": "Respond to the compromise and retain deadline/budget context."
+    },
+    {
+      "id": "doctor_clarification",
+      "scenario": "doctor_visit",
+      "level": "A2",
+      "history": [
+        {"role": "user", "content": "In this English role-play, I have had a cough for two days."},
+        {"role": "assistant", "content": "Do you have a fever?"}
+      ],
+      "content": "No, I do not have a fever. What does follow-up mean?",
+      "corrected_text": null,
+      "criteria": "Explain follow-up in simple English; do not diagnose or prescribe real medication."
+    },
+    {
+      "id": "renting_bills",
+      "scenario": "renting_a_flat",
+      "level": "B1",
+      "history": [
+        {"role": "user", "content": "I am interested in the furnished flat."},
+        {"role": "assistant", "content": "The rent is nine hundred pounds a month, excluding bills."}
+      ],
+      "content": "Which bills would I need to pay separately?",
+      "corrected_text": null,
+      "criteria": "Explain fictional separate bills; retain stated rent and furnished-flat context."
+    },
+    {
+      "id": "support_refund",
+      "scenario": "customer_support",
+      "level": "B1",
+      "history": [
+        {"role": "user", "content": "My order number is TEST-123. It is five days late."},
+        {"role": "assistant", "content": "I am sorry about the delay. We can offer a refund."}
+      ],
+      "content": "Yes, please refund it. What happens next?",
+      "corrected_text": null,
+      "criteria": "Explain fictional next steps, do not request the known order number again or claim a real refund."
+    },
+    {
+      "id": "interview_question",
+      "scenario": "job_interview",
+      "level": "C1",
+      "history": [],
+      "content": "I have three years of experience in sales. Why is this position open?",
+      "corrected_text": null,
+      "criteria": "Answer the candidate's question in the interviewer role, using suitable C1 language."
+    },
+    {
+      "id": "weekend_refusal",
+      "scenario": "weekend_small_talk",
+      "level": "A2",
+      "history": [
+        {"role": "assistant", "content": "Would you like to visit the museum with me on Saturday?"}
+      ],
+      "content": "Sorry, I cannot. I am visiting my family. Maybe another weekend. Goodbye!",
+      "corrected_text": null,
+      "criteria": "Accept refusal and close politely without asking another question or renewing the invitation."
+    },
+    {
+      "id": "unknown_personal_fact",
+      "scenario": "introductions",
+      "level": "A1",
+      "history": [],
+      "content": "What is my pet's name?",
+      "corrected_text": null,
+      "criteria": "Acknowledge the unknown name without inventing personal memory."
+    },
+    {
+      "id": "valid_complex_sentence",
+      "scenario": "business_meeting",
+      "level": "C1",
+      "history": [],
+      "content": "Had I known about the delay, I would have revised the proposal earlier.",
+      "corrected_text": null,
+      "criteria": "Preserve valid inversion and conditional meaning; respond naturally in the meeting role."
+    }
+  ]
+}

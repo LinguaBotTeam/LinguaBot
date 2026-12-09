@@ -2,6 +2,7 @@
 
 import json
 
+from linguabot.ai.dialogue_policy import is_explicit_goodbye
 from linguabot.integrations.llm import ChatMessage
 from linguabot.integrations.llm.response import OllamaReply
 from linguabot.modules.dialogues.scenarios import scenario_instructions
@@ -54,7 +55,14 @@ def build_messages(
         "reply is your conversational response in English, not a rewrite "
         "of the learner's sentence. "
         "Answer the current question or request first, stay in your role "
-        "and add one relevant follow-up. "
+        "and add one relevant follow-up when the conversation continues. "
+        "The learner and your character are different people. "
+        "The learner's first-person facts belong to the learner, not you. "
+        "Never answer by repeating their experience as your own or by "
+        "asking their question back to them. "
+        "When the learner declines and says goodbye, accept the refusal "
+        "and close politely without another question or invitation. "
+        "A possible future meeting is not an agreed appointment. "
         "Scenario steps are flexible guides, not a fixed script or a quiz. "
         "Follow the learner's reply even when it differs from a step; "
         "continue naturally on topic without demanding a model answer. "
@@ -97,6 +105,15 @@ def build_messages(
         f"{_STYLES[normalized_level]} "
         f"Trusted role and topic: {scenario_instructions(scenario)}"
     )
+    if is_explicit_goodbye(content):
+        instructions += (
+            " Trusted current-turn status: the learner explicitly ends "
+            "the conversation. In reply, say goodbye and optionally wish "
+            "them well. Do not ask a question, renew an invitation, "
+            "predict another meeting or attach a time to 'see you'. "
+            "A suitable farewell is 'Goodbye! Take care.' or equivalent. "
+            "Keep corrected_text about the learner's current message."
+        )
     return [
         ChatMessage(role="system", content=instructions), *history,
         ChatMessage(role="user", content=content),
