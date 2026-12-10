@@ -2,6 +2,7 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from linguabot.core.languages import DEFAULT_LANGUAGE, LanguageCode
 from linguabot.modules.assessment.repository import TestResultRepository
 from linguabot.modules.exercises.questions import (
     EXERCISES,
@@ -38,16 +39,21 @@ def difficulty_from_level(level: str | None) -> str:
 
 
 async def resolve_difficulty(
-    session: AsyncSession, user: User
+    session: AsyncSession, user: User, language: LanguageCode = DEFAULT_LANGUAGE
 ) -> tuple[str, str]:
-    latest = await TestResultRepository(session).get_latest_by_user(user.id)
+    """Сложность по последнему тесту именно выбранного языка."""
+    latest = await TestResultRepository(session).get_latest_by_user(
+        user.id, language=language
+    )
     if latest is None:
         return DEFAULT_DIFFICULTY, "default"
     return difficulty_from_level(latest.level), "test"
 
 
-def get_next_exercise(difficulty: str, exclude: set[int]) -> dict | None:
-    items = EXERCISES.get(difficulty, [])
+def get_next_exercise(
+    language: str, difficulty: str, exclude: set[int]
+) -> dict | None:
+    items = EXERCISES.get(language, {}).get(difficulty, [])
     for exercise in items:
         if exercise["id"] not in exclude:
             return exercise
@@ -55,14 +61,18 @@ def get_next_exercise(difficulty: str, exclude: set[int]) -> dict | None:
 
 
 async def next_exercise(
-    session: AsyncSession, user: User, exclude: set[int]
+    session: AsyncSession,
+    user: User,
+    exclude: set[int],
+    language: LanguageCode = DEFAULT_LANGUAGE,
 ) -> ExerciseRead:
-    difficulty, source = await resolve_difficulty(session, user)
-    exercise = get_next_exercise(difficulty, exclude)
+    difficulty, source = await resolve_difficulty(session, user, language)
+    exercise = get_next_exercise(language, difficulty, exclude)
     if exercise is None:
         raise ExerciseNotFoundError
     return ExerciseRead(
         id=exercise["id"],
+        language=language,
         difficulty=difficulty,
         level_source=source,
         topic=exercise["topic"],

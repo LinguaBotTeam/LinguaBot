@@ -11,7 +11,7 @@ import pytest
 
 BACKEND = Path(__file__).resolve().parents[2]
 BASELINE = "0001_existing_schema"
-HEAD = "0002_dialogue_projects"
+HEAD = "0003_test_results_language"
 LEGACY = """
 CREATE TABLE users (
  id INTEGER NOT NULL PRIMARY KEY, name VARCHAR(120) NOT NULL,
@@ -82,10 +82,18 @@ def migrate(path, *arguments, expect_success=True):
 
 def snapshot(connection):
     return {
-        table: connection.execute(
-            f"SELECT * FROM {table} ORDER BY id"
-        ).fetchall()
-        for table in ("users", "messages", "test_results")
+        "users": connection.execute(
+            "SELECT * FROM users ORDER BY id"
+        ).fetchall(),
+        "messages": connection.execute(
+            "SELECT * FROM messages ORDER BY id"
+        ).fetchall(),
+        # language добавляется отдельной миграцией, поэтому сравниваем
+        # исторические колонки и проверяем язык отдельно.
+        "test_results": connection.execute(
+            "SELECT id,user_id,score,level,cefr,details,taken_at "
+            "FROM test_results ORDER BY id"
+        ).fetchall(),
     }
 
 
@@ -115,6 +123,9 @@ def test_legacy_upgrade_preserves_rows_and_history(tmp_path):
         assert connection.execute(
             "SELECT count(*) FROM dialogue_projects"
         ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT language FROM test_results ORDER BY id"
+        ).fetchall() == [("en",)]
 
 
 def test_new_database_upgrade_matches_registered_models(tmp_path):
@@ -239,4 +250,8 @@ def test_downgrade_preserves_dialogues_and_messages(tmp_path):
         assert "project_id" not in {
             row[1]
             for row in connection.execute("PRAGMA table_info(dialogues)")
+        }
+        assert "language" not in {
+            row[1]
+            for row in connection.execute("PRAGMA table_info(test_results)")
         }

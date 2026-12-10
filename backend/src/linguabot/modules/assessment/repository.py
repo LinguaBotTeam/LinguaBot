@@ -14,6 +14,7 @@ class TestResultRepository:
         self,
         *,
         user_id: int,
+        language: str,
         score: int,
         level: str,
         cefr: str | None,
@@ -21,6 +22,7 @@ class TestResultRepository:
     ) -> TestResult:
         result = TestResult(
             user_id=user_id,
+            language=language,
             score=score,
             level=level,
             cefr=cefr,
@@ -31,11 +33,15 @@ class TestResultRepository:
         await self.session.refresh(result)
         return result
 
-    async def get_latest_by_user(self, user_id: int) -> TestResult | None:
+    async def get_latest_by_user(
+        self, user_id: int, language: str | None = None
+    ) -> TestResult | None:
+        """Последний результат пользователя, при необходимости только по языку."""
+        statement = select(TestResult).where(TestResult.user_id == user_id)
+        if language is not None:
+            statement = statement.where(TestResult.language == language)
         result = await self.session.execute(
-            select(TestResult)
-            .where(TestResult.user_id == user_id)
-            .order_by(TestResult.taken_at.desc(), TestResult.id.desc())
+            statement.order_by(TestResult.taken_at.desc(), TestResult.id.desc())
             .limit(1)
         )
         return result.scalar_one_or_none()

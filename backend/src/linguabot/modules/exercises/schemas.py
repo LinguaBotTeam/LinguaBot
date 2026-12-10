@@ -10,6 +10,7 @@ class OptionRead(BaseModel):
 
 class ExerciseRead(BaseModel):
     id: int
+    language: str
     difficulty: str
     level_source: str
     topic: str

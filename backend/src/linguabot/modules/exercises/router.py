@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from linguabot.core.errors import APIError
+from linguabot.core.languages import DEFAULT_LANGUAGE, LanguageCode
 from linguabot.modules.auth.dependencies import CurrentUser, SessionDep
 from linguabot.modules.exercises import service
 from linguabot.modules.exercises.schemas import (
@@ -32,11 +33,12 @@ async def next_exercise(
     current_user: CurrentUser,
     session: SessionDep,
     exclude: str = "",
+    language: LanguageCode = DEFAULT_LANGUAGE,
 ) -> ExerciseRead:
-    """Сложность берётся из последнего результата теста уровня."""
+    """Сложность берётся из последнего результата теста выбранного языка."""
     try:
         return await service.next_exercise(
-            session, current_user, parse_exclude(exclude)
+            session, current_user, parse_exclude(exclude), language
         )
     except service.ExerciseNotFoundError:
         raise APIError(
