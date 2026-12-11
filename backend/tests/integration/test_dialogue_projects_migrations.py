@@ -90,11 +90,15 @@ def snapshot(connection):
     }
 
 
-def test_legacy_upgrade_preserves_rows_and_history(tmp_path):
+@pytest.mark.parametrize("with_assessment", [True, False])
+def test_legacy_upgrade_preserves_rows_and_history(tmp_path, with_assessment):
     database = tmp_path / "legacy.db"
     legacy_database(database)
     with sqlite3.connect(database) as connection:
         before = snapshot(connection)
+        if not with_assessment:
+            connection.execute("DROP TABLE test_results")
+            before["test_results"] = []
         dialogue = connection.execute("SELECT * FROM dialogues").fetchone()
         rootpage = connection.execute(
             "SELECT rootpage FROM sqlite_master WHERE name='dialogues'"
@@ -251,6 +255,21 @@ def test_unversioned_database_requires_explicit_baseline(tmp_path):
         assert connection.execute(
             "SELECT name FROM sqlite_master WHERE name='dialogue_projects'"
         ).fetchone() is None
+
+
+def test_invalid_early_chat_schema_cannot_be_extended_or_stamped(tmp_path):
+    database = tmp_path / "invalid-early-chat.db"
+    legacy_database(database)
+    with sqlite3.connect(database) as connection:
+        connection.execute("DROP TABLE test_results")
+        connection.execute("DROP INDEX ix_dialogues_user_id")
+    migrate(database, "-x", "legacy_baseline=true", "stamp", BASELINE,
+            expect_success=False)
+    with sqlite3.connect(database) as connection:
+        assert connection.execute(
+            "SELECT name FROM sqlite_master "
+            "WHERE name IN ('test_results', 'alembic_version')"
+        ).fetchall() == []
 
 
 def test_downgrade_preserves_dialogues_and_messages(tmp_path):

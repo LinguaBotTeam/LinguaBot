@@ -1,7 +1,7 @@
 # API диалогов с ИИ
 
 Все операции требуют `Authorization: Bearer <access_token>`. Перед запуском
-backend на существующей базе примените `alembic upgrade head` из `backend`.
+backend обновите базу по [инструкции по миграциям](../../backend/migrations/README.md).
 Миграция `0003_dialogue_language` присваивает старым диалогам язык `en`.
 
 Backend поддерживает локальную Ollama и Cloudflare Workers AI. Провайдер выбирается явно через `LLM_PROVIDER`; по умолчанию используется Ollama. Контракт HTTP API, проверка владельца, история и сохранение сообщений одинаковы для обоих вариантов.
