@@ -148,10 +148,10 @@
     listScenarios: function () {
       return request('/dialogues/scenarios');
     },
-    createDialogue: function (title, scenario) {
+    createDialogue: function (title, scenario, language) {
       return request('/dialogues', {
         method: 'POST',
-        body: JSON.stringify({ title, scenario }),
+        body: JSON.stringify({ title, scenario, language }),
       });
     },
     getDialogueMessages: function (id, limit, offset) {
