@@ -22,7 +22,7 @@ Cloudflare для папок не нужен: эти запросы идут в 
 | --- | --- | --- |
 | `POST /api/v1/projects` | `{"name":"Подготовка к поездке"}` | 201, Project |
 | `GET /api/v1/projects` | — | 200, массив своих Project |
-| `POST /api/v1/dialogues` | `{"title":"Аэропорт","scenario":"free_chat","project_id":7}` | 201, Dialogue |
+| `POST /api/v1/dialogues` | `{"title":"Аэропорт","scenario":"free_chat","language":"es","project_id":7}` | 201, Dialogue |
 | `GET /api/v1/dialogues` | — | 200, все свои диалоги |
 | `GET /api/v1/dialogues?project_id=7` | — | 200, диалоги указанной своей папки |
 | `GET /api/v1/dialogues?unassigned=true` | — | 200, свои диалоги без папки |
@@ -41,7 +41,7 @@ Cloudflare для папок не нужен: эти запросы идут в 
 ```json
 {
   "id": 21, "project_id": 7, "title": "Аэропорт",
-  "scenario": "free_chat", "status": "active",
+  "scenario": "free_chat", "language": "es", "status": "active",
   "created_at": "2000-01-01T12:00:00",
   "updated_at": "2000-01-01T12:00:00"
 }
@@ -64,7 +64,7 @@ ID проекта/диалога: целое число 1–2147483647.
 папка даёт 404 даже при пустой выборке.
 
 При переносе проверяются оба владельца. Сохраняются ID, название, сценарий,
-статус, сообщения, исправления и время создания сообщений; `updated_at`
+язык, статус, сообщения, исправления и время создания сообщений; `updated_at`
 может обновиться. Повторный перенос не создаёт дубликатов, сбой откатывается.
 
 ## Общение и ошибки

@@ -26,6 +26,7 @@ class CloudflareClient:
     async def generate(self, messages: list[ChatMessage]) -> ModelReply:
         if not messages or messages[-1].role != "user":
             raise LLMInvalidResponseError()
+        learner_message = messages[-1]
         settings = self._settings
         url = (
             "https://api.cloudflare.com/client/v4/accounts/"
@@ -85,7 +86,8 @@ class CloudflareClient:
             return ModelReply(
                 reply=generated.reply,
                 correction=build_correction(
-                    messages[-1].content, generated.corrected_text
+                    learner_message.content, generated.corrected_text,
+                    language=learner_message.language,
                 ),
             )
         except ValueError:

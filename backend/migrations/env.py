@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from linguabot.core.config import settings
 from linguabot.db.base import Base
-from migrations.legacy_schema import validate_legacy_schema
+from migrations.legacy_schema import prepare_legacy_baseline
 
 
 for module_name in (
@@ -32,7 +32,7 @@ def run_migrations(connection: Connection) -> None:
         if legacy:
             if context.get_revision_argument() != "0001_existing_schema":
                 raise CommandError("Legacy adoption can stamp baseline only.")
-            validate_legacy_schema(connection)
+            prepare_legacy_baseline(connection)
         elif tables and "alembic_version" not in tables:
             raise CommandError(
                 "Unversioned database: back up and validate legacy baseline "

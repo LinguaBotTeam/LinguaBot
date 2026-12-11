@@ -1,4 +1,4 @@
-"""Frozen pre-project schema and read-only validation before adoption."""
+"""Frozen pre-project schema and validation before adoption."""
 
 from sqlalchemy import (
     JSON, Column, DateTime, ForeignKey, Integer, MetaData, String, Table,
@@ -66,16 +66,22 @@ def _default(value: object) -> str:
     return str(value or "").upper().strip(" ()'\"")
 
 
-def validate_legacy_schema(connection: Connection) -> None:
-    """Compare structure only. Never read user rows or stamp a version."""
+def prepare_legacy_baseline(connection: Connection) -> None:
+    """Validate existing tables and add assessment to the early chat schema."""
     inspector = inspect(connection)
     expected = legacy_metadata()
+    assessment = expected.tables["test_results"]
+    actual_tables = set(inspector.get_table_names())
+    expected_tables = set(expected.tables)
+    early_chat = actual_tables == expected_tables - {assessment.name}
     mismatch = "Legacy schema mismatch; baseline stamp was not applied."
-    if set(inspector.get_table_names()) != set(expected.tables):
+    if actual_tables != expected_tables and not early_chat:
         raise ValueError(mismatch)
     if inspector.get_view_names():
         raise ValueError(mismatch)
     for table in expected.tables.values():
+        if table.name not in actual_tables:
+            continue
         columns = {c["name"]: c for c in inspector.get_columns(table.name)}
         if set(columns) != set(table.columns.keys()):
             raise ValueError(mismatch)
@@ -127,3 +133,5 @@ def validate_legacy_schema(connection: Connection) -> None:
         }
         if foreign_keys != expected_foreign_keys:
             raise ValueError(mismatch)
+    if early_chat:
+        assessment.create(connection)

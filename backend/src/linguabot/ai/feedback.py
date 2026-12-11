@@ -1,5 +1,5 @@
 """
-Describe proposed English edits faithfully without generating grammar rules.
+Describe proposed edits faithfully without generating grammar rules.
 """
 
 from dataclasses import dataclass
@@ -8,6 +8,23 @@ import json
 import re
 
 from linguabot.ai.correction_policy import changes_personal_references
+from linguabot.core.languages import DEFAULT_LANGUAGE, Language
+
+
+_RUSSIAN = (
+    "Предлагаемое исправление: {corrected}",
+    "Изменения:",
+    "Заменено {before} на {after}.",
+    "Удалено {before}.",
+    "Добавлено {after}.",
+)
+_SPANISH = (
+    "Corrección sugerida: {corrected}",
+    "Cambios:",
+    "Se cambió {before} por {after}.",
+    "Se eliminó {before}.",
+    "Se añadió {after}.",
+)
 
 
 class FeedbackError(ValueError):
@@ -45,30 +62,35 @@ def _find_edits(original: str, corrected: str) -> list[_Edit]:
     ]
 
 
-def build_correction(original: str, corrected: str | None) -> str | None:
+def build_correction(
+    original: str, corrected: str | None, *,
+    language: Language = DEFAULT_LANGUAGE,
+) -> str | None:
     """
     Render the entire proposal and every edit; do not certify its grammar.
     """
     if corrected is None or corrected == original:
         return None
 
-    if changes_personal_references(original, corrected):
+    if language == "en" and changes_personal_references(original, corrected):
         return None
 
+    suggestion, changes, replace, delete, insert = (
+        _SPANISH if language == "es" else _RUSSIAN
+    )
     lines = [
-        "Предлагаемое исправление: "
-        f"{json.dumps(corrected, ensure_ascii=False)}",
-        "Изменения:",
+        suggestion.format(corrected=json.dumps(corrected, ensure_ascii=False)),
+        changes,
     ]
     for number, edit in enumerate(_find_edits(original, corrected), start=1):
         before = json.dumps(edit.before, ensure_ascii=False)
         after = json.dumps(edit.after, ensure_ascii=False)
         if edit.before and edit.after:
-            description = f"Заменено {before} на {after}."
+            description = replace.format(before=before, after=after)
         elif edit.before:
-            description = f"Удалено {before}."
+            description = delete.format(before=before)
         else:
-            description = f"Добавлено {after}."
+            description = insert.format(after=after)
         lines.append(f"{number}. {description}")
     feedback = "\n".join(lines)
     if len(feedback) > 3000:

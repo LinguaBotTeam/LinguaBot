@@ -11,7 +11,7 @@ router = APIRouter()
 
 @router.get(
     "", response_model=list[ScenarioRead],
-    summary="Список тем для практики английского",
+    summary="Список тем для языковой практики",
 )
 async def list_scenarios(current_user: CurrentUser) -> list[ScenarioRead]:
     return [

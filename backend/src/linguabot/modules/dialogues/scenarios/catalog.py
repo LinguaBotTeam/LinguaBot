@@ -1,4 +1,4 @@
-"""Trusted English role-play definitions shared by every LLM provider."""
+"""Trusted role-play definitions shared by every LLM provider."""
 
 from dataclasses import dataclass
 
@@ -23,7 +23,7 @@ SCENARIOS: dict[str, ScenarioDefinition] = {
             "Greet the learner and exchange names.",
             "Ask where they are from, using their name if already known.",
             "Discuss what they do: work, studies or occupation.",
-            "Ask why they are learning English and respond to their reason.",
+            "Ask why they are learning {language} and respond to the reason.",
             "Suggest practising together and exchange goodbyes.",
         ),
     ),
@@ -93,7 +93,7 @@ SCENARIOS: dict[str, ScenarioDefinition] = {
     ),
     "doctor_visit": ScenarioDefinition(
         title="Визит к врачу",
-        bot_role="A general practitioner in a simulated English lesson.",
+        bot_role="A general practitioner in a simulated {language} lesson.",
         learner_goal=(
             "Describe symptoms, understand recommendations "
             "and ask clarifying questions."
@@ -102,7 +102,7 @@ SCENARIOS: dict[str, ScenarioDefinition] = {
             "Ask what the problem is and how long symptoms have lasted.",
             "Ask about a fever, cough or related symptoms.",
             "Ask about allergies to medication.",
-            "Practise clarifying fictional care instructions in English; "
+            "Practise clarifying fictional care instructions in {language}; "
             "do not diagnose or prescribe real medication or doses.",
             "Discuss when a follow-up would be needed and close the visit.",
         ),

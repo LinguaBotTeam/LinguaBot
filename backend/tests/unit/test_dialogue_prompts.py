@@ -90,3 +90,25 @@ def test_corrections_preserve_the_speakers_point_of_view():
         'learner: What country am I from? -> '
         '{"reply":"You have not told me yet.","corrected_text":null}'
     ) in instructions
+
+
+@pytest.mark.parametrize("language,name,content,farewell", [
+    ("ru", "Russian", "Нет, спасибо. До свидания!", "Всего доброго."),
+    ("es", "Spanish", "No, gracias. ¡Adiós!", "Que te vaya bien."),
+])
+def test_target_language_extends_to_scenario_and_farewell(
+    language, name, content, farewell,
+):
+    from linguabot.ai.prompts.dialogue import build_messages
+
+    messages = build_messages(
+        scenario="doctor_visit", level="A1", history=[], content=content,
+        language=language,
+    )
+    instructions = messages[0].content
+    assert f"simulated {name} lesson" in instructions
+    assert "English" not in instructions
+    assert "learner explicitly ends" in instructions
+    assert farewell in instructions
+    assert messages[-1].language == language
+    assert messages[-1].model_dump() == {"role": "user", "content": content}

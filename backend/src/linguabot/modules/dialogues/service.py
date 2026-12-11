@@ -77,7 +77,7 @@ async def create_dialogue(
         await _check_project(session, user_id, data.project_id)
         dialogue = await DialogueRepository(session).create(
             user_id=user_id, title=data.title, scenario=data.scenario,
-            project_id=data.project_id,
+            project_id=data.project_id, language=data.language,
         )
         result = DialogueRead.model_validate(dialogue)
         await session.commit()
@@ -140,7 +140,7 @@ async def send_message(
             except ValidationError:
                 raise LLMUnavailableError() from None
         assessment = await TestResultRepository(session).get_latest_by_user(
-            user_id
+            user_id, language=dialogue.language,
         )
         level = (
             normalize_level(assessment.cefr, assessment.level)
@@ -149,6 +149,7 @@ async def send_message(
         history = await repository.get_recent_messages(dialogue_id)
         messages = build_messages(
             scenario=dialogue.scenario, level=level,
+            language=dialogue.language,
             history=[
                 ChatMessage.model_validate({
                     "role": message.role, "content": message.content,

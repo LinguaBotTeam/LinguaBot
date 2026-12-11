@@ -2,9 +2,12 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import (
+    CheckConstraint, DateTime, ForeignKey, String, Text, func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from linguabot.core.languages import DEFAULT_LANGUAGE, Language
 from linguabot.db.base import Base
 from linguabot.modules.dialogues.projects.models import DialogueProject
 
@@ -24,6 +27,13 @@ class Dialogue(Base):
     )
     title: Mapped[str] = mapped_column(String(160))
     scenario: Mapped[str] = mapped_column(String(64), default="free_chat")
+    language: Mapped[Language] = mapped_column(
+        String(2),
+        CheckConstraint(
+            "language IN ('ru', 'en', 'es')", name="ck_dialogues_language"
+        ),
+        server_default=DEFAULT_LANGUAGE,
+    )
     status: Mapped[str] = mapped_column(String(16), default="active")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
