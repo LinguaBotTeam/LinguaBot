@@ -1,4 +1,4 @@
-"""Public menu entries for the supported English dialogue topics."""
+"""Public menu entries for the supported dialogue topics."""
 
 from pydantic import BaseModel
 

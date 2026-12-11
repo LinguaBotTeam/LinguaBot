@@ -8,6 +8,7 @@ from pydantic import (
 )
 
 from linguabot.ai.feedback import build_correction
+from linguabot.core.languages import DEFAULT_LANGUAGE, Language
 from linguabot.integrations.llm.provider import ProviderSettings
 from linguabot.integrations.llm.response import OllamaReply
 from linguabot.integrations.llm.settings import LLMSettings
@@ -16,6 +17,9 @@ from linguabot.integrations.llm.settings import LLMSettings
 class ChatMessage(BaseModel):
     role: Literal["system", "user", "assistant"]
     content: str
+    # Trusted practice language for feedback on the current learner message.
+    # The provider's message payload contains only role and content.
+    language: Language = Field(default=DEFAULT_LANGUAGE, exclude=True)
 
 
 class ModelReply(BaseModel):
@@ -63,7 +67,7 @@ class OllamaClient:
     async def generate(self, messages: list[ChatMessage]) -> ModelReply:
         if not messages or messages[-1].role != "user":
             raise LLMInvalidResponseError()
-        original = messages[-1].content
+        learner_message = messages[-1]
         payload = {
             "model": self._settings.model,
             "messages": [message.model_dump() for message in messages],
@@ -109,7 +113,8 @@ class OllamaClient:
             return ModelReply(
                 reply=generated.reply,
                 correction=build_correction(
-                    original, generated.corrected_text
+                    learner_message.content, generated.corrected_text,
+                    language=learner_message.language,
                 ),
             )
         except (ValueError, ValidationError):
