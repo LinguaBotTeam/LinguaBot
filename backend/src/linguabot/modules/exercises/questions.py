@@ -1,12 +1,13 @@
-"""Банк грамматических упражнений по трём уровням сложности.
+"""Банк грамматических упражнений по трём уровням сложности для ru, en и es.
 
 Один формат: выбрать верный вариант из четырёх. Правильный ответ и
 объяснение хранятся на сервере и не отдаются до проверки ответа.
+Идентификаторы упражнений уникальны для всех языков.
 """
 
 DIFFICULTIES = ("beginner", "intermediate", "advanced")
 
-EXERCISES: dict[str, list[dict]] = {
+ENGLISH_EXERCISES: dict[str, list[dict]] = {
     "beginner": [
         {
             "id": 101,
@@ -160,8 +161,229 @@ EXERCISES: dict[str, list[dict]] = {
     ],
 }
 
+RUSSIAN_EXERCISES: dict[str, list[dict]] = {
+    "beginner": [
+        {
+            "id": 401,
+            "topic": "Род прилагательного",
+            "prompt": "Это ___ книга.",
+            "options": [
+                {"id": 1, "text": "новый"},
+                {"id": 2, "text": "новая"},
+                {"id": 3, "text": "новое"},
+                {"id": 4, "text": "новые"},
+            ],
+            "correct_option_id": 2,
+            "explanation": (
+                "Слово «книга» женского рода, поэтому прилагательное "
+                "принимает форму «новая»."
+            ),
+        },
+        {
+            "id": 402,
+            "topic": "Прошедшее время",
+            "prompt": "Вчера мы ___ в театр.",
+            "options": [
+                {"id": 1, "text": "идём"},
+                {"id": 2, "text": "шли"},
+                {"id": 3, "text": "ходили"},
+                {"id": 4, "text": "пойдём"},
+            ],
+            "correct_option_id": 3,
+            "explanation": (
+                "«Вчера» требует прошедшего времени, а «ходили» обозначает "
+                "законченный поход в театр: мы были там и вернулись."
+            ),
+        },
+    ],
+    "intermediate": [
+        {
+            "id": 501,
+            "topic": "Вид глагола",
+            "prompt": "Вчера я ___ эту книгу за два часа.",
+            "options": [
+                {"id": 1, "text": "читал"},
+                {"id": 2, "text": "прочитал"},
+                {"id": 3, "text": "читаю"},
+                {"id": 4, "text": "прочитаю"},
+            ],
+            "correct_option_id": 2,
+            "explanation": (
+                "Результат и ограниченное время («за два часа») требуют "
+                "совершенного вида: прочитал."
+            ),
+        },
+        {
+            "id": 502,
+            "topic": "Падеж после предлога",
+            "prompt": "Он живёт ___ Москве.",
+            "options": [
+                {"id": 1, "text": "в"},
+                {"id": 2, "text": "на"},
+                {"id": 3, "text": "из"},
+                {"id": 4, "text": "к"},
+            ],
+            "correct_option_id": 1,
+            "explanation": (
+                "Город как место жительства вводится предлогом «в» с "
+                "предложным падежом: живёт в Москве."
+            ),
+        },
+    ],
+    "advanced": [
+        {
+            "id": 601,
+            "topic": "Деепричастие",
+            "prompt": "___ всё задание, студент вышел из аудитории.",
+            "options": [
+                {"id": 1, "text": "Выполнив"},
+                {"id": 2, "text": "Выполняя"},
+                {"id": 3, "text": "Выполненный"},
+                {"id": 4, "text": "Выполнить"},
+            ],
+            "correct_option_id": 1,
+            "explanation": (
+                "Действие уже завершено до выхода, поэтому нужно деепричастие "
+                "совершенного вида: выполнив."
+            ),
+        },
+        {
+            "id": 602,
+            "topic": "Страдательный залог",
+            "prompt": "Дом ___ архитектором в 1990 году.",
+            "options": [
+                {"id": 1, "text": "был построен"},
+                {"id": 2, "text": "построил"},
+                {"id": 3, "text": "построили"},
+                {"id": 4, "text": "строится"},
+            ],
+            "correct_option_id": 1,
+            "explanation": (
+                "Подлежащее «дом» не действует само, поэтому используется "
+                "страдательная конструкция: был построен архитектором."
+            ),
+        },
+    ],
+}
+
+SPANISH_EXERCISES: dict[str, list[dict]] = {
+    "beginner": [
+        {
+            "id": 701,
+            "topic": "Presente de indicativo",
+            "prompt": "Ella ___ un libro cada noche.",
+            "options": [
+                {"id": 1, "text": "leer"},
+                {"id": 2, "text": "lee"},
+                {"id": 3, "text": "leen"},
+                {"id": 4, "text": "leyó"},
+            ],
+            "correct_option_id": 2,
+            "explanation": (
+                "Para ella en presente de indicativo la terminación es -e: "
+                "ella lee."
+            ),
+        },
+        {
+            "id": 702,
+            "topic": "Género del adjetivo",
+            "prompt": "Este es un coche ___.",
+            "options": [
+                {"id": 1, "text": "nueva"},
+                {"id": 2, "text": "nuevo"},
+                {"id": 3, "text": "nuevas"},
+                {"id": 4, "text": "nuevos"},
+            ],
+            "correct_option_id": 2,
+            "explanation": (
+                "«Coche» es masculino singular, por eso el adjetivo es "
+                "«nuevo»."
+            ),
+        },
+    ],
+    "intermediate": [
+        {
+            "id": 801,
+            "topic": "Pretérito perfecto",
+            "prompt": "Yo ___ en esta ciudad desde 2019.",
+            "options": [
+                {"id": 1, "text": "vivo"},
+                {"id": 2, "text": "viví"},
+                {"id": 3, "text": "he vivido"},
+                {"id": 4, "text": "estoy viviendo"},
+            ],
+            "correct_option_id": 3,
+            "explanation": (
+                "«Desde» describe un periodo que llega al presente, así que "
+                "se usa el pretérito perfecto: he vivido."
+            ),
+        },
+        {
+            "id": 802,
+            "topic": "Primer condicional",
+            "prompt": "Si mañana ___, nos quedaremos en casa.",
+            "options": [
+                {"id": 1, "text": "llueve"},
+                {"id": 2, "text": "lloverá"},
+                {"id": 3, "text": "lloviera"},
+                {"id": 4, "text": "llovió"},
+            ],
+            "correct_option_id": 1,
+            "explanation": (
+                "Tras «si» en el primer condicional se usa el presente de "
+                "indicativo, y el futuro queda en la parte principal."
+            ),
+        },
+    ],
+    "advanced": [
+        {
+            "id": 901,
+            "topic": "Pretérito pluscuamperfecto",
+            "prompt": "Cuando llegamos, la película ya ___.",
+            "options": [
+                {"id": 1, "text": "empezó"},
+                {"id": 2, "text": "ha empezado"},
+                {"id": 3, "text": "había empezado"},
+                {"id": 4, "text": "empezaba"},
+            ],
+            "correct_option_id": 3,
+            "explanation": (
+                "La película empezó antes de nuestra llegada, es decir, antes "
+                "de otro pasado: había empezado."
+            ),
+        },
+        {
+            "id": 902,
+            "topic": "Pasiva con modal",
+            "prompt": "El informe debe ___ antes del viernes.",
+            "options": [
+                {"id": 1, "text": "entregar"},
+                {"id": 2, "text": "ser entregado"},
+                {"id": 3, "text": "ser entregando"},
+                {"id": 4, "text": "haber entregado"},
+            ],
+            "correct_option_id": 2,
+            "explanation": (
+                "Con «debe» la pasiva se forma con ser + participio: debe ser "
+                "entregado."
+            ),
+        },
+    ],
+}
+
+EXERCISES: dict[str, dict[str, list[dict]]] = {
+    "ru": RUSSIAN_EXERCISES,
+    "en": ENGLISH_EXERCISES,
+    "es": SPANISH_EXERCISES,
+}
+
 EXERCISES_BY_ID: dict[int, dict] = {
-    exercise["id"]: {**exercise, "difficulty": difficulty}
-    for difficulty, items in EXERCISES.items()
+    exercise["id"]: {
+        **exercise,
+        "difficulty": difficulty,
+        "language": language,
+    }
+    for language, bank in EXERCISES.items()
+    for difficulty, items in bank.items()
     for exercise in items
 }

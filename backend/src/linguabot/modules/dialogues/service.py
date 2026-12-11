@@ -1,4 +1,4 @@
-"""Личные диалоги с ограниченным контекстом и атомарной записью ответа ИИ."""
+"""Р›РёС‡РЅС‹Рµ РґРёР°Р»РѕРіРё СЃ РѕРіСЂР°РЅРёС‡РµРЅРЅС‹Рј РєРѕРЅС‚РµРєСЃС‚РѕРј Рё Р°С‚РѕРјР°СЂРЅРѕР№ Р·Р°РїРёСЃСЊСЋ РѕС‚РІРµС‚Р° РР."""
 
 from datetime import datetime, timezone
 from threading import Lock
@@ -34,12 +34,12 @@ _active_dialogues: set[int] = set()
 def _admit(dialogue_id: int) -> None:
     if not _admission_mutex.acquire(blocking=False):
         raise APIError(
-            409, "conflict", "Повторите отправку сообщения чуть позже"
+            409, "conflict", "РџРѕРІС‚РѕСЂРёС‚Рµ РѕС‚РїСЂР°РІРєСѓ СЃРѕРѕР±С‰РµРЅРёСЏ С‡СѓС‚СЊ РїРѕР·Р¶Рµ"
         )
     try:
         if dialogue_id in _active_dialogues:
             raise APIError(
-                409, "conflict", "Ответ в этом диалоге ещё готовится"
+                409, "conflict", "РћС‚РІРµС‚ РІ СЌС‚РѕРј РґРёР°Р»РѕРіРµ РµС‰С‘ РіРѕС‚РѕРІРёС‚СЃСЏ"
             )
         _active_dialogues.add(dialogue_id)
     finally:
@@ -54,7 +54,7 @@ async def _check_project(
     project = await ProjectRepository(session).get_owned(project_id, user_id)
     if project is None:
         raise APIError(
-            status_code=404, code="not_found", message="Проект не найден"
+            status_code=404, code="not_found", message="РџСЂРѕРµРєС‚ РЅРµ РЅР°Р№РґРµРЅ"
         )
 
 
@@ -63,9 +63,9 @@ async def _owned_dialogue(
 ) -> Dialogue:
     dialogue = await repository.get_owned(dialogue_id, user_id)
     if dialogue is None:
-        # Одинаковый ответ не раскрывает наличие диалога другого пользователя.
+        # РћРґРёРЅР°РєРѕРІС‹Р№ РѕС‚РІРµС‚ РЅРµ СЂР°СЃРєСЂС‹РІР°РµС‚ РЅР°Р»РёС‡РёРµ РґРёР°Р»РѕРіР° РґСЂСѓРіРѕРіРѕ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ.
         raise APIError(
-            status_code=404, code="not_found", message="Диалог не найден"
+            status_code=404, code="not_found", message="Р”РёР°Р»РѕРі РЅРµ РЅР°Р№РґРµРЅ"
         )
     return dialogue
 
@@ -94,7 +94,7 @@ async def list_dialogues(
     if project_id is not None and unassigned:
         raise APIError(
             status_code=422, code="validation_error",
-            message="Выберите проект или диалоги без проекта",
+            message="Р’С‹Р±РµСЂРёС‚Рµ РїСЂРѕРµРєС‚ РёР»Рё РґРёР°Р»РѕРіРё Р±РµР· РїСЂРѕРµРєС‚Р°",
             field="project_id",
         )
     await _check_project(session, user_id, project_id)
@@ -116,7 +116,7 @@ async def change_project(
         await _check_project(session, user_id, data.project_id)
         dialogue.project_id = data.project_id
         await session.flush()
-        # updated_at обновляется серверным onupdate; загрузить до сериализации.
+        # updated_at РѕР±РЅРѕРІР»СЏРµС‚СЃСЏ СЃРµСЂРІРµСЂРЅС‹Рј onupdate; Р·Р°РіСЂСѓР·РёС‚СЊ РґРѕ СЃРµСЂРёР°Р»РёР·Р°С†РёРё.
         await session.refresh(dialogue)
         result = DialogueRead.model_validate(dialogue)
         await session.commit()
@@ -140,7 +140,7 @@ async def send_message(
             except ValidationError:
                 raise LLMUnavailableError() from None
         assessment = await TestResultRepository(session).get_latest_by_user(
-            user_id, language=dialogue.language,
+            user_id, language=dialogue.language
         )
         level = (
             normalize_level(assessment.cefr, assessment.level)
@@ -176,18 +176,18 @@ async def send_message(
             user_message=MessageRead.model_validate(user_message),
             assistant_message=MessageRead.model_validate(assistant_message),
         )
-        # CurrentUser начал транзакцию. Обе записи фиксируем вместе.
+        # CurrentUser РЅР°С‡Р°Р» С‚СЂР°РЅР·Р°РєС†РёСЋ. РћР±Рµ Р·Р°РїРёСЃРё С„РёРєСЃРёСЂСѓРµРј РІРјРµСЃС‚Рµ.
         await session.commit()
         return result
     except LLMUnavailableError:
         await session.rollback()
         raise APIError(
-            503, "service_unavailable", "Модель ИИ временно недоступна"
+            503, "service_unavailable", "РњРѕРґРµР»СЊ РР РІСЂРµРјРµРЅРЅРѕ РЅРµРґРѕСЃС‚СѓРїРЅР°"
         ) from None
     except (LLMInvalidResponseError, ValidationError):
         await session.rollback()
         raise APIError(
-            502, "bad_gateway", "Модель вернула некорректный ответ"
+            502, "bad_gateway", "РњРѕРґРµР»СЊ РІРµСЂРЅСѓР»Р° РЅРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РѕС‚РІРµС‚"
         ) from None
     except BaseException:
         await session.rollback()

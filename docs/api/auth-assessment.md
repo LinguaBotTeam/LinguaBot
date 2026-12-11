@@ -47,13 +47,15 @@
 
 ## Тест уровня
 
-Все запросы требуют Bearer-токен.
+Все запросы требуют Bearer-токен. Тест доступен для трёх языков изучения: английского (`en`, по умолчанию), русского (`ru`) и испанского (`es`).
 
 | Метод и путь | Тело запроса | Успешный ответ |
 | --- | --- | --- |
-| `GET /assessment/questions` | — | 200, `QuestionsResponse` |
-| `POST /assessment/submit` | `answers` | 201, `TestResultRead` |
-| `GET /assessment/result` | — | 200, `TestResultRead` |
+| `GET /assessment/questions?language=ru` | — | 200, `QuestionsResponse` |
+| `POST /assessment/submit` | `language`, `answers` | 201, `TestResultRead` |
+| `GET /assessment/result?language=ru` | — | 200, `TestResultRead` |
+
+`language` принимает только `ru`, `en` или `es`. Если параметр не передан, используется `en` (обратная совместимость). Другое значение → 422 `validation_error` (`field: "language"`).
 
 `QuestionsResponse` — правильные ответы не отдаются:
 
@@ -79,9 +81,10 @@
 
 ```json
 {
+  "language": "es",
   "answers": [
     {"question_id": 1, "option_id": 2},
-    {"question_id": 2, "option_id": 1}
+    {"question_id": 2, "option_id": 2}
   ]
 }
 ```
@@ -104,23 +107,25 @@
 
 Правила:
 
-- В `answers` должны быть **все** вопросы теста (сейчас 5), по одному ответу на `question_id`; `option_id` обязан быть из списка вариантов этого вопроса.
+- В `answers` должны быть **все** вопросы банка выбранного языка (сейчас по 5 на язык), по одному ответу на `question_id`; `option_id` обязан быть из списка вариантов этого вопроса.
 - Пустой список → 422 `validation_error` (`field: "answers"`).
 - Частичный набор, повтор вопроса, неизвестный вопрос или чужой `option_id` → 422 `invalid_answers`.
 - `score` — процент правильных ответов: `round(correct / 5 * 100)`.
 - В ответе на отправку приходит `correct_option_id` — его можно использовать для разбора. В вопросах этого поля нет.
+- Результаты хранятся отдельно по каждому языку: `GET /assessment/result?language=es` вернёт только последний испанский результат и не увидит английский или русский.
 
-Соответствие результата:
+Соответствие результата (по числу правильных ответов из 5):
 
-| `score` | `level` | `cefr` |
-| --- | --- | --- |
-| 0–20 | `beginner` | A1 |
-| 40 | `beginner` | A2 |
-| 60 | `intermediate` | B1 |
-| 80 | `intermediate` | B2 |
-| 100 | `advanced` | C1 |
+| Правильных | `score` | `level` | `cefr` |
+| --- | --- | --- | --- |
+| 0 | 0 | `beginner` | A1 |
+| 1 | 20 | `beginner` | A2 |
+| 2 | 40 | `intermediate` | B1 |
+| 3 | 60 | `intermediate` | B2 |
+| 4 | 80 | `advanced` | C1 |
+| 5 | 100 | `advanced` | C2 |
 
-`GET /assessment/result` возвращает последний сохранённый результат или 404 `result_not_found`, если тест ещё не проходился. Для UI это пустое состояние, а не ошибка.
+`GET /assessment/result` возвращает последний сохранённый результат для указанного языка или 404 `result_not_found`, если тест на этом языке ещё не проходился. Для UI это пустое состояние, а не ошибка.
 
 ## Общий формат ошибок
 

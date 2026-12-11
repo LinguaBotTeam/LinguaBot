@@ -3,6 +3,7 @@
 from fastapi import APIRouter, status
 
 from linguabot.core.errors import APIError
+from linguabot.core.languages import DEFAULT_LANGUAGE, LanguageCode
 from linguabot.modules.assessment import service
 from linguabot.modules.assessment.schemas import (
     QuestionsResponse,
@@ -19,9 +20,12 @@ router = APIRouter()
     response_model=QuestionsResponse,
     summary="Вопросы теста уровня",
 )
-async def questions(current_user: CurrentUser) -> QuestionsResponse:
+async def questions(
+    current_user: CurrentUser,
+    language: LanguageCode = DEFAULT_LANGUAGE,
+) -> QuestionsResponse:
     """Возвращает пять фиксированных вопросов без правильных ответов."""
-    return service.get_questions()
+    return service.get_questions(language)
 
 
 @router.post(
@@ -52,8 +56,12 @@ async def submit(
     response_model=TestResultRead,
     summary="Последний сохранённый результат",
 )
-async def result(current_user: CurrentUser, session: SessionDep) -> TestResultRead:
-    saved = await service.get_latest_result(session, current_user)
+async def result(
+    current_user: CurrentUser,
+    session: SessionDep,
+    language: LanguageCode = DEFAULT_LANGUAGE,
+) -> TestResultRead:
+    saved = await service.get_latest_result(session, current_user, language)
     if saved is None:
         raise APIError(
             status_code=404,

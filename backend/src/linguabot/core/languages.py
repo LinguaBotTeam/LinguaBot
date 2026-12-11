@@ -1,7 +1,10 @@
-"""Language codes used by the learning API."""
+"""Единый контракт языка обучения: поле ``language`` со значениями ru, en, es."""
 
-from typing import Final, Literal
+from typing import Final, Literal, get_args
 
+LanguageCode = Literal["ru", "en", "es"]
+Language = LanguageCode
 
-Language = Literal["ru", "en", "es"]
-DEFAULT_LANGUAGE: Final[Language] = "en"
+DEFAULT_LANGUAGE: Final[LanguageCode] = "en"
+
+SUPPORTED_LANGUAGES: tuple[str, ...] = get_args(LanguageCode)
