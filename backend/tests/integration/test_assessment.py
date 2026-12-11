@@ -12,10 +12,12 @@ RESULT = "/api/v1/assessment/result"
 
 # Верные варианты фиксированных банков вопросов: язык → {question_id: option_id}.
 CORRECT_OPTION_IDS = {
-    "en": {1: 2, 2: 1, 3: 1, 4: 3, 5: 1},
-    "ru": {1: 3, 2: 2, 3: 1, 4: 1, 5: 1},
-    "es": {1: 2, 2: 2, 3: 1, 4: 1, 5: 1},
+    "en": {1: 2, 2: 3, 3: 2, 4: 3, 5: 2},
+    "ru": {1: 2, 2: 1, 3: 1, 4: 1, 5: 1},
+    "es": {1: 1, 2: 1, 3: 2, 4: 1, 5: 1},
 }
+
+OPTION_COUNTS = {"en": 4, "ru": 3, "es": 3}
 
 LANGUAGES = tuple(CORRECT_OPTION_IDS)
 
@@ -47,12 +49,13 @@ def correct_answers(language: str = "en") -> list[dict]:
 
 def wrong_answers(language: str = "en") -> list[dict]:
     answers = CORRECT_OPTION_IDS[language]
+    count = OPTION_COUNTS[language]
     return [
         {
             "question_id": question_id,
             "option_id": next(
                 option_id
-                for option_id in (1, 2, 3, 4)
+                for option_id in range(1, count + 1)
                 if option_id != answers[question_id]
             ),
         }
@@ -114,7 +117,7 @@ def test_submit_perfect_score(client, language):
     body = response.json()
     assert body["score"] == 100
     assert body["level"] == "advanced"
-    assert body["cefr"] == "C1"
+    assert body["cefr"] == "C2"
     assert body["language"] == language
     assert len(body["questions"]) == 5
     assert all(item["correct"] for item in body["questions"])
@@ -153,6 +156,8 @@ def test_result_saved_and_returned(client):
     client.post(SUBMIT, json={"answers": partial}, headers=headers)
     latest = client.get(RESULT, headers=headers).json()
     assert latest["score"] == 60
+    assert latest["level"] == "intermediate"
+    assert latest["cefr"] == "B2"
 
 
 def test_results_are_stored_separately_per_language(client):

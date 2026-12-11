@@ -16,12 +16,14 @@ from linguabot.modules.assessment.schemas import (
 )
 from linguabot.modules.users.models import User
 
-# Пороги уровня: score → (level, cefr).
-LEVEL_THRESHOLDS: list[tuple[int, str, str]] = [
-    (20, "beginner", "A1"),
-    (40, "beginner", "A2"),
-    (60, "intermediate", "B1"),
-    (80, "intermediate", "B2"),
+# Пороги уровня по доле правильных ответов (5 заданий → A1..C2).
+LEVEL_THRESHOLDS: list[tuple[float, str, str]] = [
+    (0.0, "beginner", "A1"),
+    (0.2, "beginner", "A2"),
+    (0.4, "intermediate", "B1"),
+    (0.6, "intermediate", "B2"),
+    (0.8, "advanced", "C1"),
+    (1.0, "advanced", "C2"),
 ]
 
 
@@ -45,11 +47,12 @@ def get_questions(
     )
 
 
-def resolve_level(score: int) -> tuple[str, str]:
+def resolve_level(correct_count: int, total: int) -> tuple[str, str]:
+    ratio = correct_count / total if total else 0.0
     for threshold, level, cefr in LEVEL_THRESHOLDS:
-        if score <= threshold:
+        if ratio <= threshold:
             return level, cefr
-    return "advanced", "C1"
+    return "advanced", "C2"
 
 
 async def submit_test(
@@ -86,7 +89,7 @@ async def submit_test(
         )
 
     score = round(correct_count * 100 / len(bank))
-    level, cefr = resolve_level(score)
+    level, cefr = resolve_level(correct_count, len(bank))
 
     return await TestResultRepository(session).create(
         user_id=user.id,

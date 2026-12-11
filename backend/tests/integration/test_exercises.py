@@ -11,10 +11,12 @@ NEXT = "/api/v1/exercises/next"
 
 # Верные варианты фиксированных банков теста: язык → {question_id: option_id}.
 CORRECT_OPTION_IDS = {
-    "en": {1: 2, 2: 1, 3: 1, 4: 3, 5: 1},
-    "ru": {1: 3, 2: 2, 3: 1, 4: 1, 5: 1},
-    "es": {1: 2, 2: 2, 3: 1, 4: 1, 5: 1},
+    "en": {1: 2, 2: 3, 3: 2, 4: 3, 5: 2},
+    "ru": {1: 2, 2: 1, 3: 1, 4: 1, 5: 1},
+    "es": {1: 1, 2: 1, 3: 2, 4: 1, 5: 1},
 }
+
+OPTION_COUNTS = {"en": 4, "ru": 3, "es": 3}
 
 # Первое упражнение каждого уровня: язык → уровень → (id, верный option_id).
 FIRST_EXERCISE = {
@@ -63,12 +65,13 @@ def correct_answers(language: str = "en") -> list[dict]:
 
 def wrong_answers(language: str = "en") -> list[dict]:
     answers = CORRECT_OPTION_IDS[language]
+    count = OPTION_COUNTS[language]
     return [
         {
             "question_id": question_id,
             "option_id": next(
                 option_id
-                for option_id in (1, 2, 3, 4)
+                for option_id in range(1, count + 1)
                 if option_id != answers[question_id]
             ),
         }
