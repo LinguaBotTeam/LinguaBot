@@ -79,6 +79,23 @@
 .chat-scenario-dialog::backdrop { background: var(--backdrop); }
 .chat-scenario-dialog h2 { font-size: 22px; line-height: 1.25; }
 .chat-scenario-dialog > .chat-muted { margin-block: 6px 14px; }
+.chat-language-field {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.chat-language-field label { color: var(--muted); font-size: 13px; }
+.chat-language-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
 .chat-scenario-list {
   display: grid;
   gap: 6px;

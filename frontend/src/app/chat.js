@@ -10,6 +10,7 @@
   const list = find('dialogues');
   const listEmpty = find('list-empty');
   const name = find('name');
+  const languageLabel = find('language');
   const thread = find('thread');
   const empty = find('empty');
   const messages = find('messages');
@@ -18,9 +19,11 @@
   const reload = find('reload');
   const form = find('form');
   const example = find('example');
+  const exampleText = find('example-text');
   const input = form.elements.content;
   const send = find('send');
   const picker = find('picker');
+  const pickerLanguage = find('picker-language');
   const pickerList = find('picker-list');
   const pickerStatus = find('picker-status');
   const pickerError = find('picker-error');
@@ -31,6 +34,12 @@
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   });
   const pageSize = 100;
+  const defaultLanguage = 'en';
+  const languages = {
+    en: { label: 'Английский', example: 'I would like a tea, please.' },
+    ru: { label: 'Русский', example: 'Можно чашку чая, пожалуйста?' },
+    es: { label: 'Испанский', example: 'Quisiera un té, por favor.' },
+  };
 
   let dialogues = [];
   let active = null;
@@ -38,6 +47,11 @@
   let busy = false;
   let generation = 0;
   let creatingDialogue = false;
+
+  function getDialogueLanguage(dialogue) {
+    const language = dialogue?.language;
+    return Object.hasOwn(languages, language) ? language : defaultLanguage;
+  }
 
   function formatDate(value) {
     if (!value) return '';
@@ -53,6 +67,7 @@
     input.disabled = busy;
     send.disabled = busy || !input.value.trim();
     example.disabled = busy;
+    pickerLanguage.disabled = creatingDialogue;
     pickerList.querySelectorAll('button').forEach((button) => { button.disabled = busy; });
     pickerClose.disabled = creatingDialogue;
     pickerRetry.disabled = busy;
@@ -77,14 +92,15 @@
       const item = document.createElement('li');
       const button = document.createElement('button');
       const label = document.createElement('strong');
-      const date = document.createElement('span');
+      const details = document.createElement('span');
       button.className = 'chat-dialogue';
       button.type = 'button';
       if (active && dialogue.id === active.id) button.setAttribute('aria-current', 'true');
       label.textContent = dialogue.title;
-      date.className = 'chat-muted';
-      date.textContent = formatDate(dialogue.created_at);
-      button.append(label, date);
+      details.className = 'chat-muted';
+      details.textContent = [languages[getDialogueLanguage(dialogue)].label,
+        formatDate(dialogue.created_at)].filter(Boolean).join(' · ');
+      button.append(label, details);
       button.addEventListener('click', () => {
         run('Загружаем историю…', (current) => openDialogue(dialogue, current), true);
       });
@@ -98,6 +114,9 @@
     active = dialogue;
     historyReady = false;
     name.textContent = dialogue ? dialogue.title : 'Выберите диалог';
+    const language = getDialogueLanguage(dialogue);
+    languageLabel.textContent = dialogue ? languages[language].label : '';
+    languageLabel.hidden = !dialogue;
     messages.replaceChildren();
     empty.hidden = false;
     empty.textContent = dialogue
@@ -105,10 +124,13 @@
       : 'Создайте диалог или выберите сохранённый.';
     input.value = '';
     example.hidden = !dialogue || dialogue.scenario !== 'cafe';
+    exampleText.lang = language;
+    exampleText.textContent = languages[language].example;
     renderDialogues();
   }
 
   function appendMessage(message) {
+    const language = getDialogueLanguage(active);
     const item = document.createElement('li');
     item.className = 'chat-message' + (message.role === 'user' ? ' is-user' : '');
     const speaker = document.createElement('p');
@@ -116,12 +138,13 @@
     speaker.textContent = message.role === 'user' ? 'Вы' : 'LinguaBot';
     const content = document.createElement('p');
     content.className = 'chat-message-text';
-    content.lang = 'en';
+    content.lang = language;
     content.textContent = message.content;
     item.append(speaker, content);
     if (message.correction) {
       const correction = document.createElement('p');
       correction.className = 'chat-correction';
+      correction.lang = language === 'es' ? 'es' : 'ru';
       correction.textContent = message.correction;
       item.append(correction);
     }
@@ -261,18 +284,19 @@
     pickerStatus.textContent = '';
     if (document.activeElement === pickerClose || document.activeElement === pickerRetry ||
         document.activeElement === document.body) {
-      (pickerList.querySelector('button') || (pickerRetry.hidden ? pickerClose : pickerRetry)).focus();
+      (pickerRetry.hidden ? pickerLanguage : pickerRetry).focus();
     }
   }
 
   async function createDialogue(topic) {
     if (busy || creatingDialogue || !picker.open) return;
+    const language = pickerLanguage.value;
     let opened = null;
     creatingDialogue = true;
     setPickerError('');
     pickerStatus.textContent = 'Создаём диалог…';
     await run('Создаём диалог…', async (isCurrent) => {
-      const dialogue = await api.createDialogue(topic.title, topic.scenario);
+      const dialogue = await api.createDialogue(topic.title, topic.scenario, language);
       if (!isCurrent()) return;
       picker.close();
       dialogues.unshift(dialogue);
@@ -295,6 +319,7 @@
       refresh();
       return;
     }
+    pickerLanguage.value = defaultLanguage;
     picker.showModal();
     loadScenarios();
   });
@@ -331,7 +356,7 @@
     }
   });
   example.addEventListener('click', () => {
-    input.value = 'I would like a tea, please.';
+    input.value = exampleText.textContent;
     syncControls();
     input.focus();
   });

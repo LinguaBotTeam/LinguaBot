@@ -14,7 +14,7 @@
   </script>
   <link rel="stylesheet" href="./src/styles/style.css?v=studio2">
   <link rel="stylesheet" href="./src/styles/auth.css?v=studio1">
-  <link rel="stylesheet" href="./src/styles/chat.css?v=studio1">
+  <link rel="stylesheet" href="./src/styles/chat.css?v=studio2">
 </head>
 <body>
   <header class="mast"><div class="header container">
@@ -30,7 +30,7 @@
     <section class="chat-intro" aria-labelledby="chat-title">
       <p class="overline"><i></i> Практикум</p>
       <h1 id="chat-title">Разговорная практика</h1>
-      <p class="description">Выберите тему и напишите первую реплику на английском.</p>
+      <p class="description">Выберите язык и тему для разговора.</p>
     </section>
 
     <section class="chat-card chat-gate" data-chat-auth hidden>
@@ -57,7 +57,7 @@
           <img class="chat-bot-icon" src="./public/assets/mark.svg" alt="" width="38" height="38">
           <div>
             <h2 id="current-dialogue-title" data-chat-name>Выберите диалог</h2>
-            <p class="chat-muted">Текстовый диалог · Английский</p>
+            <p class="chat-muted" data-chat-language hidden></p>
           </div>
         </div>
 
@@ -73,11 +73,11 @@
 
           <form class="chat-form" data-chat-form hidden>
             <button class="chat-example" type="button" data-chat-example hidden>
-              Начать с примера: <span lang="en">I would like a tea, please.</span>
+              Начать с примера: <span data-chat-example-text></span>
             </button>
             <label for="chat-input">Ваше сообщение</label>
             <div class="chat-composer">
-              <textarea id="chat-input" name="content" rows="2" maxlength="4000" placeholder="Напишите фразу на английском…" required aria-describedby="chat-input-help"></textarea>
+              <textarea id="chat-input" name="content" rows="2" maxlength="4000" placeholder="Напишите сообщение…" required aria-describedby="chat-input-help"></textarea>
               <button class="button" type="submit" data-chat-send>Отправить</button>
             </div>
             <p class="chat-muted chat-shortcut" id="chat-input-help">Enter — отправить · Shift+Enter — новая строка</p>
@@ -88,13 +88,21 @@
 
     <dialog class="chat-card chat-scenario-dialog" id="chat-scenario-dialog" data-chat-picker
             aria-labelledby="chat-scenario-title" aria-describedby="chat-scenario-description">
-      <h2 id="chat-scenario-title">Выберите тему диалога</h2>
-      <p class="chat-muted" id="chat-scenario-description">В какой ситуации хотите попрактиковать английский?</p>
+      <h2 id="chat-scenario-title">Новый диалог</h2>
+      <p class="chat-muted" id="chat-scenario-description">Выберите язык, затем нажмите на тему.</p>
+      <div class="chat-language-field">
+        <label for="chat-picker-language">Язык диалога</label>
+        <select id="chat-picker-language" data-chat-picker-language autofocus>
+          <option value="en">Английский</option>
+          <option value="ru">Русский</option>
+          <option value="es">Испанский</option>
+        </select>
+      </div>
       <p class="chat-status" data-chat-picker-status role="status"></p>
       <p class="form-error" data-chat-picker-error role="alert" hidden></p>
       <ul class="chat-scenario-list" data-chat-picker-list aria-label="Темы диалога" hidden></ul>
       <div class="chat-picker-actions">
-        <button class="button chat-secondary" type="button" data-chat-picker-close autofocus>Отмена</button>
+        <button class="button chat-secondary" type="button" data-chat-picker-close>Отмена</button>
         <button class="button" type="button" data-chat-picker-retry hidden>Повторить</button>
       </div>
     </dialog>
@@ -102,7 +110,7 @@
     <noscript><p class="chat-card chat-gate">Включите JavaScript, чтобы открыть чат.</p></noscript>
   </main>
 
-  <footer class="footer container"><a href="./index.html">LinguaBot</a><span>Практикум английского языка</span></footer>
+  <footer class="footer container"><a href="./index.html">LinguaBot</a><span>Языковая практика</span></footer>
 
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
     <button class="auth-close" type="button" data-auth-close aria-label="Закрыть">×</button>
@@ -157,10 +165,10 @@
     </div>
   </dialog>
 
-  <script src="./src/api/client.js?v=studio1"></script>
+  <script src="./src/api/client.js?v=studio2"></script>
   <script src="./src/app/script.js?v=studio1"></script>
   <script src="./src/app/auth-modal.js?v=studio1"></script>
   <script src="./src/app/session.js?v=studio1"></script>
-  <script src="./src/app/chat.js?v=studio1"></script>
+  <script src="./src/app/chat.js?v=studio2"></script>
 </body>
 </html>
