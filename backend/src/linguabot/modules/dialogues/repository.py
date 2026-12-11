@@ -5,6 +5,7 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from linguabot.core.languages import DEFAULT_LANGUAGE, Language
 from linguabot.modules.dialogues.models import Dialogue, Message
 
 
@@ -14,11 +15,11 @@ class DialogueRepository:
 
     async def create(
         self, *, user_id: int, title: str, scenario: str,
-        project_id: int | None = None,
+        project_id: int | None = None, language: Language = DEFAULT_LANGUAGE,
     ) -> Dialogue:
         dialogue = Dialogue(
             user_id=user_id, title=title, scenario=scenario,
-            project_id=project_id,
+            project_id=project_id, language=language,
         )
         self.session.add(dialogue)
         await self.session.flush()

@@ -92,12 +92,13 @@ def test_create_dialogue_returns_contract_and_persists(
 
     assert set(dialogue) == {
         "id", "title", "scenario", "status", "created_at", "updated_at",
-        "project_id",
+        "project_id", "language",
     }
     assert dialogue["project_id"] is None
     assert isinstance(dialogue["id"], int) and dialogue["id"] > 0
     assert dialogue["title"] == title
     assert dialogue["scenario"] == scenario
+    assert dialogue["language"] == "en"
     assert dialogue["status"] == "active"
     assert datetime.fromisoformat(
         dialogue["updated_at"]) >= datetime.fromisoformat(
@@ -105,6 +106,24 @@ def test_create_dialogue_returns_contract_and_persists(
     listing = client.get(DIALOGUES, headers=headers)
     assert listing.status_code == 200
     assert listing.json() == [dialogue]
+
+
+@pytest.mark.parametrize("language", ["ru", "en", "es"])
+def test_dialogue_language_is_saved_and_listed(client, language):
+    headers, _ = sign_in(client)
+    dialogue = create_dialogue(client, headers, language=language)
+    assert dialogue["language"] == language
+    assert client.get(DIALOGUES, headers=headers).json() == [dialogue]
+
+
+@pytest.mark.parametrize("language", ["fr", "ES", "", None])
+def test_dialogue_rejects_unsupported_language(client, language):
+    headers, _ = sign_in(client)
+    response = client.post(
+        DIALOGUES, headers=headers, json={"language": language}
+    )
+    assert_error(response, 422, "validation_error", "language")
+    assert client.get(DIALOGUES, headers=headers).json() == []
 
 
 def test_dialogue_list_is_owner_scoped_newest_first_and_paginated(client):

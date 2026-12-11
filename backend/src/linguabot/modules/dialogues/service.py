@@ -77,7 +77,7 @@ async def create_dialogue(
         await _check_project(session, user_id, data.project_id)
         dialogue = await DialogueRepository(session).create(
             user_id=user_id, title=data.title, scenario=data.scenario,
-            project_id=data.project_id,
+            project_id=data.project_id, language=data.language,
         )
         result = DialogueRead.model_validate(dialogue)
         await session.commit()

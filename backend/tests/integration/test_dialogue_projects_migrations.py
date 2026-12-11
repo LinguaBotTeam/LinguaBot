@@ -11,7 +11,8 @@ import pytest
 
 BACKEND = Path(__file__).resolve().parents[2]
 BASELINE = "0001_existing_schema"
-HEAD = "0002_dialogue_projects"
+PROJECTS = "0002_dialogue_projects"
+HEAD = "0003_dialogue_language"
 LEGACY = """
 CREATE TABLE users (
  id INTEGER NOT NULL PRIMARY KEY, name VARCHAR(120) NOT NULL,
@@ -104,7 +105,7 @@ def test_legacy_upgrade_preserves_rows_and_history(tmp_path):
     with sqlite3.connect(database) as connection:
         assert snapshot(connection) == before
         current = connection.execute("SELECT * FROM dialogues").fetchone()
-        assert current == (*dialogue, None)
+        assert current == (*dialogue, None, "en")
         assert connection.execute(
             "SELECT rootpage FROM sqlite_master WHERE name='dialogues'"
         ).fetchone() == rootpage
@@ -158,6 +159,40 @@ def test_new_database_upgrade_matches_registered_models(tmp_path):
             )
     finally:
         engine.dispose()
+
+
+def test_language_upgrade_and_rollback_preserve_project_and_history(tmp_path):
+    database = tmp_path / "language.db"
+    legacy_database(database)
+    migrate(database, "-x", "legacy_baseline=true", "stamp", BASELINE)
+    migrate(database, "upgrade", PROJECTS)
+    with sqlite3.connect(database) as connection:
+        before = snapshot(connection)
+        connection.execute(
+            "INSERT INTO dialogue_projects(id,user_id,name) "
+            "VALUES (7,10,'Synthetic trip')"
+        )
+        connection.execute("UPDATE dialogues SET project_id=7 WHERE id=100")
+    migrate(database, "upgrade", "head")
+    with sqlite3.connect(database) as connection:
+        assert connection.execute(
+            "SELECT language FROM dialogues WHERE id=100"
+        ).fetchone() == ("en",)
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute("UPDATE dialogues SET language='fr'")
+        connection.execute("UPDATE dialogues SET language='es' WHERE id=100")
+    migrate(database, "downgrade", PROJECTS)
+    with sqlite3.connect(database) as connection:
+        assert snapshot(connection) == before
+        assert connection.execute(
+            "SELECT project_id FROM dialogues WHERE id=100"
+        ).fetchone() == (7,)
+        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+    migrate(database, "upgrade", "head")
+    with sqlite3.connect(database) as connection:
+        assert connection.execute(
+            "SELECT language FROM dialogues WHERE id=100"
+        ).fetchone() == ("en",)
 
 
 def test_project_link_enforces_fk_and_set_null(tmp_path):
