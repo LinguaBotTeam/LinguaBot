@@ -19,6 +19,7 @@ for module_name in (
     "linguabot.modules.users.models",
     "linguabot.modules.dialogues.models",
     "linguabot.modules.assessment.models",
+    "linguabot.modules.exercises.models",
 ):
     import_module(module_name)
 

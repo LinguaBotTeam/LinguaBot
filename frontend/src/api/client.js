@@ -112,23 +112,29 @@
       return request('/auth/me', { method: 'GET' });
     },
     // Тест уровня: вопросы без правильных ответов. Требует авторизации.
-    getQuestions: function () {
-      return request('/assessment/questions', { method: 'GET' });
+    getQuestions: function (language = 'en') {
+      return request('/assessment/questions?' + new URLSearchParams({language}), { method: 'GET' });
     },
     // Отправка ответов [{ question_id, option_id }]: нужны все вопросы теста.
-    submitTest: function (answers) {
+    submitTest: function (answers, language = 'en') {
       return request('/assessment/submit', {
         method: 'POST',
-        body: JSON.stringify({ answers: answers }),
+        body: JSON.stringify({ answers, language }),
       });
     },
     // Последний результат. Если тест не пройден — code === 'result_not_found'.
-    getResult: function () {
-      return request('/assessment/result', { method: 'GET' });
+    getResult: function (language = 'en') {
+      return request('/assessment/result?' + new URLSearchParams({language}), { method: 'GET' });
     },
     // Следующее грамматическое упражнение; сложность берётся из теста.
-    getNextExercise: function (exclude) {
-      const query = new URLSearchParams();
+    getProgress: function (language) {
+      return request('/exercises/progress?' + new URLSearchParams({
+        language, offset: -new Date().getTimezoneOffset(),
+      }));
+    },
+    getNextExercise: function (exclude, language = 'en', kind = 'grammar', focus) {
+      const query = new URLSearchParams({language, kind, offset: -new Date().getTimezoneOffset()});
+      if (focus) query.set('focus', focus);
       if (Array.isArray(exclude) && exclude.length > 0) {
         query.set('exclude', exclude.join(','));
       }
@@ -136,10 +142,10 @@
       return request('/exercises/next' + suffix, { method: 'GET' });
     },
     // Проверка ответа: сразу возвращает correct и explanation.
-    submitExerciseAnswer: function (id, optionId) {
+    submitExerciseAnswer: function (id, optionId, seconds = 0) {
       return request('/exercises/' + encodeURIComponent(id) + '/answer', {
         method: 'POST',
-        body: JSON.stringify({ option_id: optionId }),
+        body: JSON.stringify({ option_id: optionId, seconds }),
       });
     },
     listDialogues: function (limit, offset) {

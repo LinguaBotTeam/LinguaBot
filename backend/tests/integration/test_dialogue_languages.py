@@ -43,10 +43,11 @@ def test_language_controls_provider_feedback_and_assessment(
     async def seed_assessment():
         async with SessionLocal() as session:
             repository = AssessmentRepository(session)
-            for cefr, details in (("C1", {}), ("B1", {"language": "ru"})):
+            for language, cefr in (("en", "C1"), ("ru", "B1")):
                 await repository.create(
-                    user_id=user["id"], score=8, level="intermediate",
-                    cefr=cefr, details=details,
+                    user_id=user["id"], language=language, score=8,
+                    level="intermediate", cefr=cefr,
+                    details={"language": language, "questions": []},
                 )
 
     asyncio.run(seed_assessment())

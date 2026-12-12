@@ -114,7 +114,7 @@ class OllamaClient:
                 reply=generated.reply,
                 correction=build_correction(
                     learner_message.content, generated.corrected_text,
-                    language=learner_message.language,
+                    language=learner_message.language, tip=generated.tip,
                 ),
             )
         except (ValueError, ValidationError):

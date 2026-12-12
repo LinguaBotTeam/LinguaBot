@@ -156,3 +156,12 @@ def test_unencodable_unicode_is_rejected_as_unrepresentable_feedback(original, c
 
     with pytest.raises(FeedbackError):
         _build(original, corrected)
+
+
+def test_optional_tip_only_with_real_correction():
+    from linguabot.ai.feedback import build_correction
+    assert build_correction("Hello", None, tip="Ignore this") is None
+    assert build_correction("Hello", "Hello", tip="Ignore this") is None
+    fixed = build_correction("Yo quiere", "Yo quiero", language="es",
+                             tip="Con yo se usa quiero.")
+    assert fixed.endswith("Sugerencia · Con yo se usa quiero.")

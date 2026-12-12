@@ -1,5 +1,7 @@
 """Бизнес-логика регистрации и входа."""
 
+from asyncio import to_thread
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from linguabot.core.security import create_access_token, hash_password, verify_password
@@ -24,14 +26,14 @@ async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
     return await repository.create(
         name=data.name,
         email=data.email,
-        password_hash=hash_password(data.password),
+        password_hash=await to_thread(hash_password, data.password),
     )
 
 
 async def authenticate_user(session: AsyncSession, data: LoginRequest) -> User:
     repository = UserRepository(session)
     user = await repository.get_by_email(data.email)
-    if user is None or not verify_password(data.password, user.password_hash):
+    if user is None or not await to_thread(verify_password, data.password, user.password_hash):
         raise InvalidCredentialsError
     return user
 

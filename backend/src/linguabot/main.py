@@ -14,12 +14,14 @@ from linguabot.api.v1.router import api_router
 from linguabot.core.config import settings
 from linguabot.core.errors import STATUS_CODE_MAP, APIError, error_payload
 from linguabot.db.session import init_models
+from linguabot.integrations.llm.cloudflare import cloud_connections
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_models()
-    yield
+    async with cloud_connections():
+        yield
 
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)

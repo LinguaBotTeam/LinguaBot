@@ -141,6 +141,14 @@
     content.lang = language;
     content.textContent = message.content;
     item.append(speaker, content);
+    if (message.role === 'assistant' && 'speechSynthesis' in window) {
+      const listen = document.createElement('button');
+      listen.type = 'button';
+      listen.className = 'link-button';
+      listen.textContent = 'Прослушать';
+      listen.onclick = () => Study.say(message.content, language, find('status'));
+      item.append(listen);
+    }
     if (message.correction) {
       const correction = document.createElement('p');
       correction.className = 'chat-correction';
@@ -235,7 +243,8 @@
       dialogues = items;
       renderDialogues();
       const requested = new URLSearchParams(window.location.search).get('dialogue');
-      const selected = dialogues.find((item) => String(item.id) === requested) || dialogues[0];
+      const selected = dialogues.find((item) => String(item.id) === requested)
+        || dialogues.find(item => getDialogueLanguage(item) === Study.language());
       if (selected) await openDialogue(selected, isCurrent);
     }, true);
   }
@@ -298,6 +307,7 @@
     await run('Создаём диалог…', async (isCurrent) => {
       const dialogue = await api.createDialogue(topic.title, topic.scenario, language);
       if (!isCurrent()) return;
+      Study.choose(language);
       picker.close();
       dialogues.unshift(dialogue);
       await openDialogue(dialogue, isCurrent);
@@ -319,7 +329,7 @@
       refresh();
       return;
     }
-    pickerLanguage.value = defaultLanguage;
+    pickerLanguage.value = Study.language();
     picker.showModal();
     loadScenarios();
   });
@@ -336,10 +346,15 @@
     if (!active || !historyReady || !content || content.length > 4000) return;
     const dialogueId = active.id;
     run('LinguaBot готовит ответ…', async (isCurrent) => {
+      const started = performance.now();
       const pair = await api.sendDialogueMessage(dialogueId, content);
       if (!isCurrent()) return;
       appendMessage(pair.user_message);
       appendMessage(pair.assistant_message);
+      // Local timings only. Never put message text or identifiers into marks.
+      if (performance.measure) {
+        try { performance.measure('LinguaBot.reply', {start: started}); } catch {}
+      }
       input.value = '';
       scrollToLatest();
     }).then(() => {

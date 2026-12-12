@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Практика офлайн — LinguaBot</title>
+  <link rel="icon" href="/public/assets/mark.svg">
+  <link rel="stylesheet" href="/src/styles/style.css">
+  <link rel="stylesheet" href="/src/styles/assessment.css">
+</head>
+<body>
+  <header class="mast"><div class="container header">
+    <a class="logo" href="/">LinguaBot</a>
+    <a href="/exercise.html" class="text-link">Вернуться к занятиям онлайн</a>
+  </div></header>
+  <main class="assessment container">
+    <section class="assessment-intro">
+      <p class="overline">Без интернета</p><h1>Короткая практика</h1>
+      <p class="description">Базовые задания с проверкой на устройстве. Ответы не попадают в статистику аккаунта.</p>
+      <label class="study-select">Язык
+        <select id="lang"><option value="en">Английский</option><option value="ru">Русский</option><option value="es">Испанский</option></select>
+      </label>
+      <p id="cache" role="status">Для сохранения заданий откройте страницу один раз с интернетом.</p>
+    </section>
+    <section class="assessment-card">
+      <p id="score"></p>
+      <h2 class="question-text" id="phrase"></h2>
+      <div class="options" id="options"></div>
+      <p id="hint" role="status"></p>
+      <button class="button" type="button" id="next" hidden>Дальше</button>
+    </section>
+  </main>
+  <script src="/src/offline/quiz.js"></script>
+</body>
+</html>

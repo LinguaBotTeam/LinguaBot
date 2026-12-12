@@ -57,15 +57,19 @@
       if (cached) {
         renderUser(cached);
       }
+      const token = api.getToken();
       api.me()
         .then(function (fresh) {
+          if (api.getToken() !== token) return;
           api.saveSession({ access_token: api.getToken(), user: fresh });
           renderUser(fresh);
         })
         .catch(function (error) {
+          if (api.getToken() !== token) return;
           // Токен действительно недействителен — сбрасываем сессию.
           if (error && error.code === 'unauthorized') {
             api.clearSession();
+            document.dispatchEvent(new CustomEvent("linguabot:auth-changed"));
             renderGuest();
           } else if (!api.getStoredUser()) {
             // Временная ошибка сети и нет сохранённых данных — показываем гостя.

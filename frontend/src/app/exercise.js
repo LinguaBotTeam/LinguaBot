@@ -31,7 +31,20 @@
     advanced: 'Продвинутый уровень',
   };
 
+  const kind = root.querySelector('[data-kind]');
+  const audio = root.querySelector('[data-audio]');
+  const speechStatus = root.querySelector('[data-speech-status]');
+  const params = new URLSearchParams(location.search);
+  if (['grammar', 'vocabulary', 'listening'].includes(params.get('kind'))) {
+    kind.value = params.get('kind');
+  }
+  let focus = Number(params.get('focus')) || null;
+  let revision = 0;
+  let started;
   let current = null;
+  root.querySelector('[data-play]').onclick = () => {
+    if (current?.audio_text) Study.say(current.audio_text, current.language, speechStatus);
+  };
   let seen = [];
   let answered = false;
   let checking = false;
@@ -76,6 +89,9 @@
       seen = [];
     }
     current = exercise;
+    started = performance.now();
+    speechStatus.textContent = '';
+    audio.hidden = !exercise.audio_text;
     answered = false;
     checking = false;
 
@@ -140,6 +156,8 @@
   }
 
   async function load() {
+    const request = ++revision;
+    window.speechSynthesis?.cancel();
     if (!api.getToken()) {
       showState('auth');
       return;
@@ -147,12 +165,15 @@
 
     showState('loading');
     try {
-      const exercise = await api.getNextExercise(seen);
+      const exercise = await api.getNextExercise(seen, Study.language(), kind.value, focus);
+      if (request !== revision) return;
+      focus = null;
       if (!exercise || !exercise.id) {
         throw new Error('Сервер не вернул упражнение.');
       }
       renderExercise(exercise);
     } catch (error) {
+      if (request !== revision) return;
       if (error && error.code === 'unauthorized') {
         api.clearSession();
         showState('auth');
@@ -177,6 +198,7 @@
     }
 
     clearFormError();
+    const request = ++revision;
     checking = true;
     checkButton.disabled = true;
     checkButton.textContent = 'Проверяем…';
@@ -185,9 +207,15 @@
       const result = await api.submitExerciseAnswer(
         current.id,
         Number(selected.value),
+        Math.min(600, Math.round((performance.now() - started) / 1000)),
       );
+      if (request !== revision) return;
       renderFeedback(result);
+      if (result.correct && Study.read('reminder')) {
+        Study.notify('LinguaBot · Верно!', 'Задание зачтено в план на сегодня.', 'progress');
+      }
     } catch (error) {
+      if (request !== revision) return;
       checking = false;
       if (error && error.code === 'unauthorized') {
         api.clearSession();
@@ -220,7 +248,16 @@
     button.addEventListener('click', load);
   });
 
-  document.addEventListener('linguabot:auth-changed', load);
+  function reset() {
+    seen = [];
+    current = null;
+    focus = null;
+    history.replaceState(null, '', '?kind=' + kind.value);
+    load();
+  }
+  kind.addEventListener('change', reset);
+  document.addEventListener('study-change', reset);
+  document.addEventListener('linguabot:auth-changed', reset);
 
   load();
 })();

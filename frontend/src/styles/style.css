@@ -111,3 +111,52 @@ h2 { font-size:clamp(1.5rem,2.8vw,2rem) }
  .footer {align-items:start}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after {scroll-behavior:auto!important;transition:none!important}}
+
+/* Общие элементы языкового практикума */
+.primary-nav { flex-wrap:wrap; gap:10px 20px }
+.primary-nav a { white-space:nowrap }
+.header { flex-wrap:wrap; row-gap:10px; padding-block:10px }
+.study-select { display:grid; gap:5px; font-size:.9rem; font-weight:600; margin:18px 0; width:min(100%, 290px) }
+.study-select select,.study-select input { padding:10px 12px; font:inherit; font-size:1rem; color:var(--text); background:var(--surface); border:1px solid var(--badge-border); border-radius:7px; width:100%; min-height:44px }
+.study-links { margin-block:24px }
+.plan { padding-block:clamp(24px,4vw,60px); max-width:1100px }
+.plan h1 { font:400 clamp(2.8rem,5vw,4.6rem)/1.1 var(--serif); margin-top:10px }
+.plan-lead,.plan h3,.task-list { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px }
+.plan-lead { margin-bottom:22px }
+.plan-grid { display:grid; grid-template-columns:1.04fr 1fr; gap:24px; align-items:start }
+.plan-stack { display:grid; gap:24px; min-width:0 }
+.study-panel { min-width:0; overflow-wrap:anywhere; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:clamp(18px,2.4vw,32px) }
+.study-panel h2 { font:400 clamp(1.7rem,2.5vw,2.2rem)/1.15 var(--serif) }
+.study-panel p,.study-panel summary,.study-panel ul { margin-block:12px; color:var(--muted) }
+.study-panel ul { padding-left:20px }
+.study-panel summary { cursor:pointer; font-weight:600 }
+.study-panel article { border-top:1px solid var(--border); padding-block:18px }
+.study-panel article p { color:var(--text); margin:7px 0 0 }
+.study-panel article small { color:var(--muted); font-size:.95rem }
+.study-panel article div { display:flex; flex-wrap:wrap; gap:10px 17px; margin-top:12px }
+.study-panel .text-link,.study-panel .link-button { color:var(--accent); display:inline-block; padding-block:5px }
+.study-panel .button { margin-right:12px }
+.study-panel audio { display:block; width:100%; margin-top:15px }
+.daily { margin-bottom:24px; border-top:4px solid var(--accent) }
+.daily .overline { margin-top:0 }
+.daily progress { width:100%; accent-color:var(--accent); height:13px; margin:15px 0 }
+.daily p:last-child { margin-bottom:0 }
+.task { flex:1 1 165px; border:1px solid var(--badge-border); border-radius:6px; padding:11px 14px; font-weight:600 }
+.task:hover,.task.done { background:var(--accent); color:var(--on-accent) }
+.rule { background:var(--bot-background) }
+.rule blockquote { margin:16px 0; border-left:3px solid var(--accent); padding-left:12px; font:italic 1.24rem/1.35 var(--serif) }
+.week { display:flex; align-items:end; gap:8px; margin-block:15px }
+.week div { flex:1; text-align:center; font-size:.84rem }
+.week i { display:block; background:var(--accent); border-radius:4px; margin:4px auto; width:75% }
+[data-audio] { margin-block:15px }
+@media(max-width:900px) {
+  .primary-nav { order:3; width:100%; justify-content:space-between }
+  .plan-grid { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:520px) {
+  .primary-nav { gap:8px 12px }
+  .primary-nav .nav-link { font-size:.86rem }
+  .hero h1,.assessment .assessment-intro h1 { font-size:min(11vw,3rem) }
+  .assessment .assessment-intro { min-width:0 }
+  .task { flex-basis:130px; font-size:.92rem }
+}

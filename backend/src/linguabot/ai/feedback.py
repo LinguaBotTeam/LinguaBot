@@ -1,5 +1,5 @@
 """
-Describe proposed edits faithfully without generating grammar rules.
+Describe edits deterministically and label optional tutor tips separately.
 """
 
 from dataclasses import dataclass
@@ -64,7 +64,7 @@ def _find_edits(original: str, corrected: str) -> list[_Edit]:
 
 def build_correction(
     original: str, corrected: str | None, *,
-    language: Language = DEFAULT_LANGUAGE,
+    language: Language = DEFAULT_LANGUAGE, tip: str | None = None,
 ) -> str | None:
     """
     Render the entire proposal and every edit; do not certify its grammar.
@@ -93,6 +93,11 @@ def build_correction(
             description = insert.format(after=after)
         lines.append(f"{number}. {description}")
     feedback = "\n".join(lines)
+    if tip and tip.strip():
+        title = {"en": "Tutor tip", "ru": "Подсказка ИИ", "es": "Sugerencia"}[language]
+        extra = f"\n{title} · {' '.join(tip.split())}"
+        if len(feedback) + len(extra) <= 3000:
+            feedback += extra
     if len(feedback) > 3000:
         raise FeedbackError(
             "Complete correction exceeds the feedback length limit."

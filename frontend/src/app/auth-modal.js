@@ -131,6 +131,15 @@
           // По контракту 201 Created возвращает пользователя без токена.
           await api.register(name, email, password);
           form.reset();
+          try {
+            const payload = await api.login(email, password);
+            api.saveSession(payload);
+            close();
+            document.dispatchEvent(new CustomEvent('linguabot:auth-changed'));
+            return;
+          } catch {
+            // Registration succeeded. Offer a manual sign-in if the second request failed.
+          }
           showPanel('login');
           const loginForm = panels.login && panels.login.querySelector('form');
           const loginEmail = loginForm && loginForm.querySelector('[name="email"]');

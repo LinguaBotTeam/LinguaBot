@@ -12,7 +12,7 @@ import pytest
 BACKEND = Path(__file__).resolve().parents[2]
 BASELINE = "0001_existing_schema"
 PROJECTS = "0002_dialogue_projects"
-HEAD = "0003_dialogue_language"
+HEAD = "0005_practice"
 LEGACY = """
 CREATE TABLE users (
  id INTEGER NOT NULL PRIMARY KEY, name VARCHAR(120) NOT NULL,
@@ -83,10 +83,16 @@ def migrate(path, *arguments, expect_success=True):
 
 def snapshot(connection):
     return {
-        table: connection.execute(
-            f"SELECT * FROM {table} ORDER BY id"
-        ).fetchall()
-        for table in ("users", "messages", "test_results")
+        "users": connection.execute(
+            "SELECT * FROM users ORDER BY id"
+        ).fetchall(),
+        "messages": connection.execute(
+            "SELECT * FROM messages ORDER BY id"
+        ).fetchall(),
+        "test_results": connection.execute(
+            "SELECT id,user_id,score,level,cefr,details,taken_at "
+            "FROM test_results ORDER BY id"
+        ).fetchall(),
     }
 
 
@@ -120,6 +126,11 @@ def test_legacy_upgrade_preserves_rows_and_history(tmp_path, with_assessment):
         assert connection.execute(
             "SELECT count(*) FROM dialogue_projects"
         ).fetchone() == (0,)
+
+        if with_assessment:
+            assert connection.execute(
+                "SELECT language FROM test_results ORDER BY id"
+            ).fetchall() == [("en",)]
 
 
 def test_new_database_upgrade_matches_registered_models(tmp_path):
@@ -294,3 +305,24 @@ def test_downgrade_preserves_dialogues_and_messages(tmp_path):
             row[1]
             for row in connection.execute("PRAGMA table_info(dialogues)")
         }
+        assert "language" not in {
+            row[1]
+            for row in connection.execute("PRAGMA table_info(test_results)")
+        }
+
+
+def test_upgrade_from_deployed_dialogue_language(tmp_path):
+    database = tmp_path / "deployed.db"
+    legacy_database(database)
+    migrate(database, "-x", "legacy_baseline=true", "stamp", BASELINE)
+    migrate(database, "upgrade", "0003_dialogue_language")
+    with sqlite3.connect(database) as connection:
+        connection.execute("UPDATE dialogues SET language='ru' WHERE id=100")
+        before = snapshot(connection)
+    migrate(database, "upgrade", "head")
+    with sqlite3.connect(database) as connection:
+        assert snapshot(connection) == before
+        assert connection.execute("SELECT language FROM dialogues").fetchall() == [("ru",)]
+        assert connection.execute("SELECT language FROM test_results").fetchall() == [("en",)]
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchall() == [(HEAD,)]
+        assert connection.execute("SELECT count(*) FROM practice_attempts").fetchone() == (0,)

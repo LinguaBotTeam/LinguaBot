@@ -31,6 +31,7 @@
     advanced: 'Продвинутый уровень',
   };
 
+  let revision = 0;
   let questions = [];
   let answers = {};
   let currentIndex = 0;
@@ -149,6 +150,12 @@
         }
       }
 
+      if (item.explanation) {
+        const rule = document.createElement('p');
+        rule.className = 'review-answer';
+        rule.textContent = item.explanation;
+        listItem.append(rule);
+      }
       reviewList.append(listItem);
     });
   }
@@ -208,6 +215,7 @@
   }
 
   async function submitAnswers() {
+    const request = ++revision;
     const missing = questions.some(function (question) {
       return !answers[question.id];
     });
@@ -217,6 +225,7 @@
     }
 
     nextButton.disabled = true;
+    backButton.disabled = true;
     nextButton.textContent = 'Отправляем…';
 
     try {
@@ -226,15 +235,18 @@
           option_id: answers[question.id],
         };
       });
-      const result = await api.submitTest(payload);
+      const result = await api.submitTest(payload, Study.language());
+      if (request !== revision) return;
       renderResult(result, questions);
       showState('result');
     } catch (error) {
+      if (request !== revision) return;
       if (error && error.code === 'unauthorized') {
         api.clearSession();
         showState('auth');
       } else {
         showTestError(error.message || 'Не удалось отправить ответы.');
+        backButton.disabled = false;
         nextButton.disabled = false;
         updateNextLabel();
       }
@@ -242,9 +254,11 @@
   }
 
   async function startTest() {
+    const request = ++revision;
     showState('loading');
     try {
-      const payload = await api.getQuestions();
+      const payload = await api.getQuestions(Study.language());
+      if (request !== revision) return;
       questions = Array.isArray(payload.questions) ? payload.questions : [];
       if (questions.length === 0) {
         throw new Error('Сервер не вернул вопросы теста.');
@@ -254,6 +268,7 @@
       renderQuestion();
       showState('test');
     } catch (error) {
+      if (request !== revision) return;
       if (error && error.code === 'unauthorized') {
         api.clearSession();
         showState('auth');
@@ -264,6 +279,7 @@
   }
 
   async function load() {
+    const request = ++revision;
     if (!api.getToken()) {
       showState('auth');
       return;
@@ -271,10 +287,14 @@
 
     showState('loading');
     try {
-      const result = await api.getResult();
-      renderResult(result, null);
+      const result = await api.getResult(Study.language());
+      if (request !== revision) return;
+      const bank = await api.getQuestions(Study.language()).catch(() => null);
+      if (request !== revision) return;
+      renderResult(result, bank?.questions);
       showState('result');
     } catch (error) {
+      if (request !== revision) return;
       if (error && error.code === 'result_not_found') {
         showState('intro');
       } else if (error && error.code === 'unauthorized') {
@@ -335,6 +355,7 @@
   });
 
   document.addEventListener('linguabot:auth-changed', load);
+  document.addEventListener('study-change', load);
 
   load();
 })();
