@@ -24,9 +24,17 @@ class Settings(BaseSettings):
     frontend_dir: str = str(_REPO_ROOT / "frontend")
 
     # SQLite по умолчанию, чтобы проект запускался без внешних сервисов.
-    # Для PostgreSQL замените значение, например на:
-    # postgresql+asyncpg://linguabot:linguabot@localhost:5432/linguabot
-    database_url: str = "sqlite+aiosqlite:///./linguabot.db"
+    database_url: str = Field(default="sqlite+aiosqlite:///./linguabot.db", repr=False)
+
+    @field_validator("database_url")
+    @classmethod
+    def select_postgres_driver(cls, value: str) -> str:
+        # И API, и Alembic используют create_async_engine. Сохраняем параметры TLS.
+        value = value.strip()
+        scheme, separator, rest = value.partition("://")
+        if separator and scheme in {"postgres", "postgresql"}:
+            return f"postgresql+psycopg://{rest}"
+        return value
 
     jwt_secret_key: str = Field(default_factory=lambda: token_urlsafe(48))
     jwt_algorithm: str = "HS256"
