@@ -16,6 +16,9 @@ class TestResult(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+    language: Mapped[str] = mapped_column(
+        String(2), default="en", server_default="en", index=True
+    )
     score: Mapped[int] = mapped_column()
     level: Mapped[str] = mapped_column(String(24))
     cefr: Mapped[str | None] = mapped_column(String(4))

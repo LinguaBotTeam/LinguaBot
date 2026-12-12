@@ -12,10 +12,10 @@
       }
     } catch {}
   </script>
-  <link rel="stylesheet" href="./src/styles/style.css?v=studio2">
-  <link rel="stylesheet" href="./src/styles/auth.css?v=studio1">
-  <link rel="stylesheet" href="./src/styles/assessment.css?v=studio1">
-  <link rel="stylesheet" href="./src/styles/exercise.css?v=1">
+  <link rel="stylesheet" href="./src/styles/style.css?v=study1">
+  <link rel="stylesheet" href="./src/styles/auth.css?v=study1">
+  <link rel="stylesheet" href="./src/styles/assessment.css?v=study1">
+  <link rel="stylesheet" href="./src/styles/exercise.css?v=study1">
 </head>
 <body>
   <header class="mast">
@@ -25,7 +25,7 @@
         <a class="nav-link" href="./assessment.html">Тест уровня</a>
         <a class="nav-link" href="./exercise.html" aria-current="page">Упражнение</a>
         <a class="nav-link" href="./chat.html">Практика</a>
-      </nav>
+      <a class="nav-link" href="./plan.html">Мой план</a></nav>
       <div class="header-actions">
         <div class="auth-actions" data-auth-actions></div>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему">
@@ -37,9 +37,24 @@
 
   <main class="assessment container" data-exercise>
     <section class="assessment-intro">
-      <p class="badge">Шаг 3 · Грамматика</p>
+      <p class="badge">Практикум</p>
       <h1>Упражнение</h1>
-      <p class="description">Один короткий вопрос по грамматике. Сложность подбирается по результату теста уровня, а после ответа сразу видно, верно ли вы ответили, и почему.</p>
+      <p class="description">Выберите навык. Сложность зависит от теста, а задания для повторения — от ваших ответов.</p>
+      <label class="study-select">Язык обучения
+        <select data-study-language>
+          <option value="en">Английский</option>
+          <option value="ru">Русский</option>
+          <option value="es">Испанский</option>
+        </select>
+      </label>
+      <label class="study-select">Навык
+        <select data-kind>
+          <option value="grammar">Грамматика</option>
+          <option value="vocabulary">Лексика</option>
+          <option value="listening">Аудирование</option>
+        </select>
+      </label>
+      <p class="study-links"><a class="text-link" href="./plan.html">Мой план</a> · <a class="text-link" href="./offline.html">Заниматься офлайн</a></p>
     </section>
 
     <section class="assessment-card" data-state="loading">
@@ -64,6 +79,10 @@
 
       <form class="exercise-form" data-exercise-form novalidate>
         <h2 class="question-text" id="exercise-question" data-exercise-prompt></h2>
+        <div data-audio hidden>
+          <button type="button" class="button button-secondary" data-play>Прослушать фразу</button>
+          <p role="status" data-speech-status></p>
+        </div>
         <div class="options" data-exercise-options role="radiogroup" aria-labelledby="exercise-question"></div>
         <p class="form-error" data-exercise-error role="alert" hidden></p>
 
@@ -72,7 +91,7 @@
         </div>
       </form>
 
-      <div class="exercise-feedback" data-exercise-feedback hidden>
+      <div aria-live="polite" class="exercise-feedback" data-exercise-feedback hidden>
         <p class="exercise-verdict" data-exercise-verdict></p>
         <p class="exercise-answer" data-exercise-answer></p>
         <div class="exercise-explanation">
@@ -157,10 +176,11 @@
     </div>
   </dialog>
 
-  <script src="./src/api/client.js?v=studio1"></script>
-  <script src="./src/app/script.js?v=studio1"></script>
-  <script src="./src/app/auth-modal.js?v=studio1"></script>
-  <script src="./src/app/session.js?v=studio1"></script>
-  <script src="./src/app/exercise.js?v=1"></script>
+  <script src="./src/api/client.js?v=study1"></script>
+  <script src="./src/app/script.js?v=study1"></script>
+  <script src="./src/app/auth-modal.js?v=study1"></script>
+  <script src="./src/app/study.js?v=study1"></script>
+  <script src="./src/app/session.js?v=study1"></script>
+  <script src="./src/app/exercise.js?v=study1"></script>
 </body>
 </html>

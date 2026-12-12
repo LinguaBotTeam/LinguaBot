@@ -1,8 +1,10 @@
 """Общие настройки тестов: отдельная база и клиент приложения."""
 
 import os
+from tempfile import TemporaryDirectory
 
-os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_linguabot.db")
+_test_dir = TemporaryDirectory()
+os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_test_dir.name}/tests.db"
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-with-at-least-32-bytes!")
 
 import pytest  # noqa: E402

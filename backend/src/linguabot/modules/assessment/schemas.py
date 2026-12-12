@@ -5,6 +5,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from linguabot.core.languages import DEFAULT_LANGUAGE, LanguageCode
+
 
 class OptionRead(BaseModel):
     id: int
@@ -18,7 +20,7 @@ class QuestionRead(BaseModel):
 
 
 class QuestionsResponse(BaseModel):
-    language: str
+    language: LanguageCode
     questions: list[QuestionRead]
 
 
@@ -28,6 +30,7 @@ class AnswerSubmit(BaseModel):
 
 
 class SubmitTestRequest(BaseModel):
+    language: LanguageCode = DEFAULT_LANGUAGE
     answers: list[AnswerSubmit] = Field(min_length=1)
 
 
@@ -35,6 +38,7 @@ class QuestionResult(BaseModel):
     question_id: int
     correct: bool
     correct_option_id: int
+    explanation: str = ""
 
 
 class TestResultRead(BaseModel):
@@ -56,7 +60,7 @@ class TestResultRead(BaseModel):
             score=result.score,
             level=result.level,
             cefr=result.cefr,
-            language=details.get("language", "en"),
+            language=result.language or details.get("language", "en"),
             questions=[QuestionResult(**item) for item in details.get("questions", [])],
             taken_at=result.taken_at,
         )

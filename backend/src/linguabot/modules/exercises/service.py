@@ -1,12 +1,11 @@
-"""Бизнес-логика грамматических упражнений."""
+"""Бизнес-логика адаптивных упражнений."""
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from linguabot.core.languages import DEFAULT_LANGUAGE, LanguageCode
 from linguabot.modules.assessment.repository import TestResultRepository
-from linguabot.modules.exercises.questions import (
-    EXERCISES,
-    EXERCISES_BY_ID,
-)
+from .generator import CATALOG, Kind
+from .progress import history, lesson, local_day
 from linguabot.modules.exercises.schemas import (
     AnswerFeedback,
     ExerciseRead,
@@ -38,31 +37,37 @@ def difficulty_from_level(level: str | None) -> str:
 
 
 async def resolve_difficulty(
-    session: AsyncSession, user: User
+    session: AsyncSession, user: User, language: LanguageCode = DEFAULT_LANGUAGE
 ) -> tuple[str, str]:
-    latest = await TestResultRepository(session).get_latest_by_user(user.id)
+    """Сложность по последнему тесту именно выбранного языка."""
+    latest = await TestResultRepository(session).get_latest_by_user(
+        user.id, language=language
+    )
     if latest is None:
         return DEFAULT_DIFFICULTY, "default"
     return difficulty_from_level(latest.level), "test"
 
 
-def get_next_exercise(difficulty: str, exclude: set[int]) -> dict | None:
-    items = EXERCISES.get(difficulty, [])
-    for exercise in items:
-        if exercise["id"] not in exclude:
-            return exercise
-    return items[0] if items else None
-
-
 async def next_exercise(
-    session: AsyncSession, user: User, exclude: set[int]
+    session: AsyncSession,
+    user: User,
+    exclude: set[int],
+    language: LanguageCode = DEFAULT_LANGUAGE,
+    kind: Kind = "grammar",
+    offset: int = 0,
+    focus: int | None = None,
 ) -> ExerciseRead:
-    difficulty, source = await resolve_difficulty(session, user)
-    exercise = get_next_exercise(difficulty, exclude)
+    difficulty, source = await resolve_difficulty(session, user, language)
+    attempts = await history(session, user.id, language)
+    queue = lesson(language, difficulty, kind, attempts, local_day(offset), exclude)
+    exercise = next((item for item in queue if item["id"] == focus), queue[0] if queue else None)
     if exercise is None:
         raise ExerciseNotFoundError
     return ExerciseRead(
         id=exercise["id"],
+        kind=kind,
+        audio_text=exercise["example"] if kind == "listening" else None,
+        language=language,
         difficulty=difficulty,
         level_source=source,
         topic=exercise["topic"],
@@ -72,7 +77,7 @@ async def next_exercise(
 
 
 def check_answer(exercise_id: int, option_id: int) -> AnswerFeedback:
-    exercise = EXERCISES_BY_ID.get(exercise_id)
+    exercise = CATALOG.get(exercise_id)
     if exercise is None:
         raise ExerciseNotFoundError
     option_ids = {option["id"] for option in exercise["options"]}

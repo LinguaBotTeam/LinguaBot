@@ -12,14 +12,14 @@
       }
     } catch {}
   </script>
-  <link rel="stylesheet" href="./src/styles/style.css?v=studio2">
-  <link rel="stylesheet" href="./src/styles/auth.css?v=studio1">
-  <link rel="stylesheet" href="./src/styles/assessment.css?v=studio1">
+  <link rel="stylesheet" href="./src/styles/style.css?v=study1">
+  <link rel="stylesheet" href="./src/styles/auth.css?v=study1">
+  <link rel="stylesheet" href="./src/styles/assessment.css?v=study1">
 </head>
 <body>
   <header class="mast"><div class="header container">
     <a class="logo" href="./index.html"><img src="./public/assets/mark.svg" alt="" width="36" height="36">LinguaBot</a>
-    <nav class="primary-nav" aria-label="Разделы"><a class="nav-link" href="./assessment.html" aria-current="page">Тест уровня</a><a class="nav-link" href="./exercise.html">Упражнение</a><a class="nav-link" href="./chat.html">Практика</a></nav>
+    <nav class="primary-nav" aria-label="Разделы"><a class="nav-link" href="./assessment.html" aria-current="page">Тест уровня</a><a class="nav-link" href="./exercise.html">Упражнение</a><a class="nav-link" href="./chat.html">Практика</a><a class="nav-link" href="./plan.html">Мой план</a></nav>
     <div class="header-actions"><div class="auth-actions" data-auth-actions></div>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему">
         <span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label" class="visually-hidden">Тёмная тема</span>
@@ -27,7 +27,13 @@
     </div></div></header>
 
   <main class="assessment container" data-assessment>
-    <section class="assessment-intro"><p class="overline"><i></i> Перед практикой</p><h1>Тест уровня</h1><p class="description">Пять вопросов по английскому. Выберите ответы, а в конце посмотрите свой уровень и разбор ошибок.</p><div class="test-imprint" aria-hidden="true"><span>English</span><em>Workbook</em><b>LINGUABOT PRESS</b></div></section>
+    <section class="assessment-intro"><p class="overline"><i></i> Перед практикой</p><h1>Тест уровня</h1><p class="description">Пять вопросов на выбранном языке. Выберите ответы, а в конце посмотрите свой уровень и разбор ошибок.</p><label class="study-select">Язык обучения
+        <select data-study-language>
+          <option value="en">Английский</option>
+          <option value="ru">Русский</option>
+          <option value="es">Испанский</option>
+        </select>
+      </label><div class="test-imprint" aria-hidden="true"><span>LinguaBot</span><em>Workbook</em><b>LINGUABOT PRESS</b></div></section>
 
     <section class="assessment-card" data-state="loading">
       <p class="assessment-status" role="status">Загружаем данные…</p>
@@ -88,7 +94,7 @@
         <a class="button" href="./exercise.html">Перейти к упражнению <span aria-hidden="true">→</span></a>
         <a class="button button-secondary" href="./chat.html">Перейти к чату</a>
         <button class="button button-secondary" type="button" data-retry>Пройти заново</button>
-        <a class="button button-secondary" href="./index.html">На главную</a>
+        <a class="button button-secondary" href="./plan.html">Открыть мой план</a>
       </div>
     </section>
 
@@ -108,7 +114,7 @@
     </noscript>
   </main>
 
-  <footer class="footer container"><a href="./index.html">LinguaBot</a><span>Практикум английского языка</span></footer>
+  <footer class="footer container"><a href="./index.html">LinguaBot</a><span>Языковой практикум</span></footer>
 
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
     <button class="auth-close" type="button" data-auth-close aria-label="Закрыть">×</button>
@@ -163,10 +169,11 @@
     </div>
   </dialog>
 
-  <script src="./src/api/client.js?v=studio1"></script>
-  <script src="./src/app/script.js?v=studio1"></script>
-  <script src="./src/app/auth-modal.js?v=studio1"></script>
-  <script src="./src/app/session.js?v=studio1"></script>
-  <script src="./src/app/assessment.js?v=studio1"></script>
+  <script src="./src/api/client.js?v=study1"></script>
+  <script src="./src/app/script.js?v=study1"></script>
+  <script src="./src/app/auth-modal.js?v=study1"></script>
+  <script src="./src/app/study.js?v=study1"></script>
+  <script src="./src/app/session.js?v=study1"></script>
+  <script src="./src/app/assessment.js?v=study1"></script>
 </body>
 </html>

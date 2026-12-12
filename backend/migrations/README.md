@@ -76,3 +76,12 @@ SQLAlchemy может не отражать ON DELETE для inline REFERENCES �
 
 Основа: [SQLite ALTER TABLE](https://www.sqlite.org/lang_altertable.html),
 [асинхронный Alembic](https://alembic.sqlalchemy.org/en/latest/cookbook.html#using-asyncio-with-alembic).
+
+### План обучения
+
+Параллельная ревизия `0003_test_results_language` добавляет язык к результатам теста.
+Ревизия `0004_merge_language_heads` объединяет обе ветки, а `0005_practice`
+добавляет историю ответов. Для базы с `0003_dialogue_language` достаточно
+резервной копии и обычного `alembic upgrade head`. До запуска приложения
+проверьте `alembic current` и `alembic heads`. Оба должны показывать
+`0005_practice`. Откат за эту точку удалит историю упражнений.

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="./public/assets/mark.svg">
+  <title>Мой план — LinguaBot</title>
+  <script>
+    try {
+      if (localStorage.getItem('linguabot-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./src/styles/style.css?v=study1">
+  <link rel="stylesheet" href="./src/styles/auth.css?v=study1">
+  <link rel="stylesheet" href="./src/styles/assessment.css?v=study1">
+</head>
+<body>
+  <header class="mast"><div class="header container">
+    <a class="logo" href="./index.html"><img src="./public/assets/mark.svg" alt="" width="36" height="36">LinguaBot</a>
+    <nav class="primary-nav" aria-label="Разделы"><a class="nav-link" href="./assessment.html">Тест уровня</a><a class="nav-link" href="./exercise.html">Упражнение</a><a class="nav-link" href="./chat.html">Практика</a><a class="nav-link" href="./plan.html" aria-current="page">Мой план</a></nav>
+    <div class="header-actions"><div class="auth-actions" data-auth-actions></div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему">
+        <span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label" class="visually-hidden">Тёмная тема</span>
+      </button>
+    </div></div></header>
+
+  <main class="container plan" data-plan>
+    <div class="plan-lead">
+      <div><p class="overline"><i></i>Личный практикум</p><h1>Мой план</h1></div>
+      <label class="study-select">Язык обучения
+        <select data-study-language>
+          <option value="en">Английский</option>
+          <option value="ru">Русский</option>
+          <option value="es">Испанский</option>
+        </select>
+      </label>
+    </div>
+    <p role="status" data-status>Загружаем ваш план…</p>
+    <button class="button" data-sign-in hidden>Войти</button>
+    <button class="button" data-reload hidden>Повторить</button>
+    <div data-dashboard hidden>
+      <section class="study-panel daily">
+        <p class="overline" data-level></p>
+        <h2>Сегодня <span data-goal></span></h2>
+        <progress value="0" max="4" aria-label="Выполнение плана"></progress>
+        <div class="task-list" data-tasks></div>
+        <p role="status" data-award></p>
+      </section>
+      <div class="plan-grid">
+        <section class="study-panel">
+          <h2>Слова на сегодня</h2>
+          <p>Послушайте пример, повторите вслух и проверьте себя.</p>
+          <div data-words></div>
+          <p data-speech-status role="status"></p>
+          <details class="record">
+            <summary>Сравнить своё произношение с примером</summary>
+            <p>Выберите пример выше, затем произнесите его. Запись до 15 секунд остаётся в этой вкладке.</p>
+            <button type="button" class="button" data-record>Записать голос</button>
+            <audio controls hidden data-recording></audio>
+            <p role="status" data-mic></p>
+          </details>
+        </section>
+        <div class="plan-stack">
+          <section class="study-panel">
+            <h2>Что повторить</h2>
+            <ul data-advice></ul>
+            <p data-conversation></p>
+            <a class="text-link" href="./chat.html">Перейти к диалогам</a>
+          </section>
+          <section class="study-panel rule">
+            <p class="overline">Правило дня</p>
+            <h2 data-topic></h2><p data-rule></p><blockquote data-example></blockquote>
+            <a class="text-link" data-rule-link>Закрепить правило</a>
+          </section>
+          <section class="study-panel">
+            <h2>Мой прогресс</h2>
+            <p data-totals></p><p data-counts></p><div class="week" data-week></div>
+            <p data-series></p><p data-achievements></p>
+            <details><summary>Слова, темы и сценарии</summary><div data-details></div></details>
+            <a href="./assessment.html" class="text-link">Проверить уровень</a>
+          </section>
+          <section class="study-panel">
+            <h2>Напоминания</h2>
+            <label class="study-select">Ежедневно в <input type="time" value="19:00" data-time required></label>
+            <button class="button" data-remind>Включить</button>
+            <button class="link-button" data-disable hidden>Отключить</button>
+            <p data-notice role="status"></p>
+            <p>Уведомления работают при открытом сайте. Для напоминаний после закрытия добавьте событие в календарь.</p>
+            <button class="text-link link-button" data-calendar>Скачать событие (.ics)</button>
+          </section>
+        </div>
+      </div>
+    </div>
+    <p class="study-links"><a class="text-link" href="./offline.html">Упражнения без интернета</a></p>
+  </main>
+
+  <footer class="footer container"><a href="./index.html">LinguaBot</a><span>Языковой практикум</span></footer>
+
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
+    <button class="auth-close" type="button" data-auth-close aria-label="Закрыть">×</button>
+    <h2 id="auth-dialog-title" data-auth-title>Вход в аккаунт</h2>
+    <p class="auth-subtitle" data-auth-subtitle>Войдите, чтобы открыть свои диалоги и результат теста.</p>
+
+    <div class="auth-panel" data-auth-panel="login">
+      <form class="form" data-auth-form="login" novalidate>
+        <p class="form-error" data-auth-error role="alert" hidden></p>
+        <p class="form-success" data-auth-success role="status" hidden></p>
+
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="login-password">Пароль</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Ваш пароль" minlength="8" required>
+        </div>
+
+        <button class="button" type="submit">Войти</button>
+      </form>
+
+      <p class="auth-alt">Нет аккаунта? <button class="link-button" type="button" data-auth-switch="register">Зарегистрироваться</button></p>
+    </div>
+
+    <div class="auth-panel" data-auth-panel="register" hidden>
+      <form class="form" data-auth-form="register" novalidate>
+        <p class="form-error" data-auth-error role="alert" hidden></p>
+
+        <div class="field">
+          <label for="register-name">Имя</label>
+          <input id="register-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" minlength="2" required>
+        </div>
+
+        <div class="field">
+          <label for="register-email">Email</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="register-password">Пароль</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Минимум 8 символов" minlength="8" required>
+        </div>
+
+        <button class="button" type="submit">Зарегистрироваться</button>
+      </form>
+
+      <p class="auth-alt">Уже есть аккаунт? <button class="link-button" type="button" data-auth-switch="login">Войти</button></p>
+      <p class="auth-hint">LinguaBot предназначен для учебной практики.</p>
+    </div>
+  </dialog>
+
+  <script src="./src/api/client.js?v=study1"></script>
+  <script src="./src/app/script.js?v=study1"></script>
+  <script src="./src/app/auth-modal.js?v=study1"></script>
+  <script src="./src/app/study.js?v=study1"></script>
+  <script src="./src/app/session.js?v=study1"></script>
+  <script src="./src/app/plan.js?v=study1"></script>
+</body>
+</html>

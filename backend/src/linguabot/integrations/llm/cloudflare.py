@@ -1,5 +1,8 @@
 """One-shot Workers AI adapter; never upgrades or changes providers."""
 
+from asyncio import get_running_loop
+from contextlib import asynccontextmanager
+
 import httpx
 
 from linguabot.ai.feedback import build_correction
@@ -11,6 +14,37 @@ from linguabot.integrations.llm.client import (
 )
 from linguabot.integrations.llm.cloudflare_settings import CloudflareSettings
 from linguabot.integrations.llm.response import OllamaReply as GeneratedReply
+
+
+# The app owns the connection pool. Standalone callers and explicit test
+# transports keep the previous one-request lifetime.
+_pools = {}
+
+
+@asynccontextmanager
+async def cloud_connections():
+    loop = get_running_loop()
+    _pools[loop] = None
+    try:
+        yield
+    finally:
+        client = _pools.pop(loop)
+        if client is not None:
+            await client.aclose()
+
+
+@asynccontextmanager
+async def connection(transport):
+    loop = get_running_loop()
+    if transport is not None or loop not in _pools:
+        async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
+            yield client
+        return
+    if _pools[loop] is None:
+        _pools[loop] = httpx.AsyncClient(
+            trust_env=False, limits=httpx.Limits(keepalive_expiry=30),
+        )
+    yield _pools[loop]
 
 
 class CloudflareClient:
@@ -43,15 +77,11 @@ class CloudflareClient:
             },
         }
         try:
-            async with httpx.AsyncClient(
-                timeout=settings.timeout_seconds,
-                transport=self._transport,
-                trust_env=False,
-                follow_redirects=False,
-            ) as client:
+            async with connection(self._transport) as client:
                 response = await client.post(
                     url,
                     json=payload,
+                    timeout=settings.timeout_seconds,
                     headers={
                         "Authorization": (
                             f"Bearer {settings.api_token.get_secret_value()}"
@@ -87,7 +117,7 @@ class CloudflareClient:
                 reply=generated.reply,
                 correction=build_correction(
                     learner_message.content, generated.corrected_text,
-                    language=learner_message.language,
+                    language=learner_message.language, tip=generated.tip,
                 ),
             )
         except ValueError:
